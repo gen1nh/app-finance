@@ -583,6 +583,7 @@ export default function DashboardScreen() {
               }
               color={colors.success}
               styles={styles}
+              fullWidth={true}
             />
           </View>
         </View>
@@ -751,15 +752,17 @@ function InsightCard({
   text,
   color,
   styles,
+  fullWidth,
 }: {
   icon: keyof typeof Ionicons.glyphMap;
   title: string;
   text: string;
   color: string;
   styles: ReturnType<typeof createStyles>;
+  fullWidth?: boolean;
 }) {
   return (
-    <View style={styles.insightCard}>
+    <View style={[styles.insightCard, fullWidth && { width: "100%" }]}>
       <View style={[styles.insightIcon, { backgroundColor: `${color}20` }]}>
         <Ionicons name={icon} size={17} color={color} />
       </View>

@@ -218,24 +218,21 @@ function CartaoOption({
     >
       <InstitutionLogo instituicao={cartao.instituicao} size="md" />
       <View style={styles.cartaoOptionTextWrap}>
-        <Text style={styles.cartaoOptionName} numberOfLines={1}>
-          {cartao.nome}
-        </Text>
-        <Text style={styles.cartaoOptionBank} numberOfLines={1}>
-          {cartao.instituicao?.nome ?? "Instituicao removida"}
-        </Text>
-        <View style={styles.cartaoBrandRow}>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Text style={styles.cartaoOptionName} numberOfLines={1}>
+            {cartao.nome}
+          </Text>
           <CardBrandBadge bandeira={cartao.bandeira} compact />
-          {cartao.ultimos_digitos && (
-            <Text style={styles.ultimosDigitos}>
-              final {cartao.ultimos_digitos}
-            </Text>
-          )}
         </View>
+        <Text style={styles.cartaoOptionBank} numberOfLines={1}>
+          {cartao.instituicao?.nome ?? "Instituicao removida"} {cartao.ultimos_digitos ? `• final ${cartao.ultimos_digitos}` : ""}
+        </Text>
       </View>
-      {selected && (
-        <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
-      )}
+      <View style={{ width: 24, alignItems: "flex-end" }}>
+        {selected && (
+          <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
+        )}
+      </View>
     </TouchableOpacity>
   );
 }
@@ -679,58 +676,47 @@ export default function NovaDividaScreen() {
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionLabel}>DATA E FATURA</Text>
+            <Text style={styles.sectionLabel}>DATA DA COMPRA</Text>
             <View style={styles.sectionCard}>
-              <View style={styles.faturaWrap}>
-                <Text style={styles.faturaTitle}>Data da compra</Text>
+              <View style={styles.fieldWrap}>
+                <Text style={styles.label}>Quando foi feita?</Text>
                 <TouchableOpacity
-                  style={styles.dateSelectorBtn}
+                  style={[styles.inputRow, styles.inputRowDefault]}
                   onPress={() => setCalendarOpen(true)}
                   activeOpacity={0.82}
-                  accessibilityLabel="Escolher data da compra"
                 >
-                  <View style={styles.dateSelectorIcon}>
-                    <Ionicons
-                      name="calendar-outline"
-                      size={19}
-                      color={colors.primary}
-                    />
-                  </View>
-                  <View style={styles.dateSelectorTextWrap}>
-                    <Text style={styles.dateSelectorValue}>
-                      {dataCompraLabel}
-                    </Text>
-                    <Text style={styles.dateSelectorHint}>
-                      Toque para abrir o calendario
-                    </Text>
-                  </View>
                   <Ionicons
-                    name="chevron-forward"
-                    size={18}
+                    name="calendar-outline"
+                    size={16}
+                    color={colors.textMuted}
+                    style={styles.inputIcon}
+                  />
+                  <Text
+                    style={[
+                      styles.input,
+                      { paddingVertical: 14, textTransform: "capitalize" },
+                    ]}
+                  >
+                    {dataCompraLabel}
+                  </Text>
+                  <Ionicons
+                    name="chevron-down"
+                    size={16}
                     color={colors.textMuted}
                   />
                 </TouchableOpacity>
-
-                <View style={styles.autoInvoiceBox}>
-                  <View style={styles.autoInvoiceIcon}>
-                    <Ionicons
-                      name="sparkles-outline"
-                      size={18}
-                      color={colors.primary}
-                    />
-                  </View>
-                  <View style={styles.autoInvoiceTextWrap}>
-                    <Text style={styles.autoInvoiceLabel}>Fatura calculada</Text>
-                    <Text style={styles.autoInvoiceValue}>
-                      {primeiraFaturaLabel}
-                    </Text>
-                    {primeiraFaturaCalculada?.fechamentoEstimado && (
-                      <Text style={styles.autoInvoiceHint}>
-                        Fechamento estimado. Cadastre o fechamento do cartao para aumentar a precisao.
-                      </Text>
-                    )}
-                  </View>
-                </View>
+                <Text
+                  style={{
+                    fontFamily: fonts.medium,
+                    fontSize: 11,
+                    color: colors.primaryMuted,
+                    marginTop: spacing.sm,
+                  }}
+                >
+                  {primeiraFaturaCalculada?.fechamentoEstimado
+                    ? `Fatura prevista para ${primeiraFaturaLabel} (estimado)`
+                    : `Primeira fatura em ${primeiraFaturaLabel}`}
+                </Text>
               </View>
             </View>
           </View>
@@ -958,16 +944,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.danger,
     marginTop: spacing.sm,
     marginLeft: spacing.xs,
-  },
-  faturaWrap: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.lg,
-    gap: spacing.md,
-  },
-  faturaTitle: {
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    color: colors.textMuted,
   },
   recorrenteRow: {
     flexDirection: "row",

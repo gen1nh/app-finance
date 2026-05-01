@@ -57,7 +57,7 @@ export function InstitutionLogo({
           width: dimension,
           height: dimension,
           borderRadius: dimension / 2,
-          backgroundColor: showImage ? colors.white : fallbackColor,
+          backgroundColor: fallbackColor,
         },
         style,
       ]}
@@ -156,33 +156,7 @@ export function CardBrandBadge({
   bandeira?: string | null;
   compact?: boolean;
 }) {
-  const styles = useAppStyles(createStyles);
-  const meta = getBandeiraMeta(bandeira);
-
-  return (
-    <View
-      style={[
-        styles.brandBadge,
-        {
-          backgroundColor: meta.background,
-          minWidth: compact ? 44 : 64,
-          height: compact ? 24 : 30,
-        },
-      ]}
-    >
-      <Text
-        style={[
-          styles.brandText,
-          {
-            color: meta.color,
-            fontSize: compact ? 10 : 11,
-          },
-        ]}
-      >
-        {meta.shortLabel}
-      </Text>
-    </View>
-  );
+  return null;
 }
 
 const createStyles = (colors: ThemeColors) => StyleSheet.create({

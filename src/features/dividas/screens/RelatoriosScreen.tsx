@@ -213,27 +213,46 @@ export default function RelatoriosScreen() {
             </View>
           )}
 
-          <View style={styles.bankList}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: spacing.md, paddingBottom: spacing.sm }}
+          >
             {projecaoMeses.map((item) => (
-              <View key={item.key} style={styles.bankItem}>
-                <View style={styles.bankTopRow}>
-                  <Text style={styles.bankName}>{capitalize(item.label)}</Text>
-                  <Text style={styles.bankValue}>{formatCurrency(item.total)}</Text>
+              <View
+                key={item.key}
+                style={[
+                  styles.metricCard,
+                  { minWidth: 140, minHeight: 110, padding: spacing.md, width: "auto" },
+                ]}
+              >
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: spacing.xs }}>
+                  <Text style={{ fontFamily: fonts.bold, fontSize: 13, color: colors.textMuted, textTransform: "uppercase" }}>
+                    {capitalize(item.label.substring(0, 3))}
+                  </Text>
+                  <Ionicons name="calendar-outline" size={14} color={colors.primaryMuted} />
                 </View>
-                <View style={styles.bankTrack}>
+                
+                <Text style={{ fontFamily: fonts.bold, fontSize: 16, color: colors.text, marginBottom: spacing.sm }} numberOfLines={1} adjustsFontSizeToFit>
+                  {formatCurrency(item.total)}
+                </Text>
+
+                <View style={{ height: 4, backgroundColor: colors.surface, borderRadius: 2, overflow: "hidden", marginBottom: spacing.xs }}>
                   <View
-                    style={[
-                      styles.bankFill,
-                      { width: percentWidth(item.total / maiorProjecao) },
-                    ]}
+                    style={{
+                      height: "100%",
+                      backgroundColor: colors.primary,
+                      width: percentWidth(item.total / maiorProjecao),
+                    }}
                   />
                 </View>
-                <Text style={styles.bankMeta}>
-                  {item.comprasAtivas} compra(s) prevista(s)
+
+                <Text style={{ fontFamily: fonts.medium, fontSize: 10, color: colors.textMuted }}>
+                  {item.comprasAtivas} compras previstas
                 </Text>
               </View>
             ))}
-          </View>
+          </ScrollView>
         </View>
 
         <View style={styles.section}>

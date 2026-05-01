@@ -10,10 +10,11 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CardBrandBadge, InstitutionLogo } from "@/src/features/cartoes/components/CardIdentity";
 import { useCartoes } from "@/src/features/cartoes/context/CartoesProvider";
@@ -170,6 +171,7 @@ export default function ImportarFaturaScreen() {
   const { addDivida } = useDividas();
   const { colors } = useAppTheme();
   const styles = useAppStyles(createStyles);
+  const insets = useSafeAreaInsets();
 
   const [selectedCartaoId, setSelectedCartaoId] = useState<string | null>(null);
   const [fonte, setFonte] = useState<FonteImportacao | null>(null);
@@ -297,6 +299,14 @@ export default function ImportarFaturaScreen() {
         item.clientId === clientId
           ? { ...item, selecionado: !item.selecionado }
           : item
+      )
+    );
+  }
+
+  function updateItem(clientId: string, updates: Partial<ItemDetectado>) {
+    setItens((prev) =>
+      prev.map((item) =>
+        item.clientId === clientId ? { ...item, ...updates } : item
       )
     );
   }
@@ -516,6 +526,7 @@ export default function ImportarFaturaScreen() {
                 key={item.clientId}
                 item={item}
                 onToggle={() => toggleItem(item.clientId)}
+                onUpdate={(updates) => updateItem(item.clientId, updates)}
                 styles={styles}
                 colors={colors}
               />
@@ -525,7 +536,7 @@ export default function ImportarFaturaScreen() {
       </ScrollView>
 
       {resultado && (
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.xl) }]}>
           <View>
             <Text style={styles.footerLabel}>Total a adicionar</Text>
             <Text style={styles.footerValue}>{formatCurrency(selectedTotal)}</Text>
@@ -611,14 +622,19 @@ function SummaryItem({
 function ImportItemCard({
   item,
   onToggle,
+  onUpdate,
   styles,
   colors,
 }: {
   item: ItemDetectado;
   onToggle: () => void;
+  onUpdate: (updates: Partial<ItemDetectado>) => void;
   styles: ReturnType<typeof createStyles>;
   colors: ThemeColors;
 }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [editDesc, setEditDesc] = useState(item.descricao);
+  const [editVal, setEditVal] = useState(item.valor.toString());
   const confidenceColor =
     item.confianca >= 0.85
       ? colors.success
@@ -650,10 +666,51 @@ function ImportItemCard({
 
       <View style={styles.itemBody}>
         <View style={styles.itemTopRow}>
-          <Text style={styles.itemTitle} numberOfLines={2}>
-            {item.descricao}
-          </Text>
-          <Text style={styles.itemValue}>{formatCurrency(item.valor)}</Text>
+          {isEditing ? (
+            <View style={styles.editWrap}>
+              <TextInput
+                style={styles.editInput}
+                value={editDesc}
+                onChangeText={setEditDesc}
+                placeholder="Descrição"
+                placeholderTextColor={colors.textMuted}
+                autoFocus
+              />
+              <TextInput
+                style={[styles.editInput, styles.editInputValue]}
+                value={editVal}
+                onChangeText={(text) => setEditVal(text.replace(/[^0-9.]/g, ""))}
+                placeholder="Valor"
+                placeholderTextColor={colors.textMuted}
+                keyboardType="numeric"
+              />
+              <TouchableOpacity
+                onPress={() => {
+                  const numVal = parseFloat(editVal);
+                  onUpdate({
+                    descricao: editDesc || item.descricao,
+                    valor: isNaN(numVal) ? item.valor : numVal,
+                  });
+                  setIsEditing(false);
+                }}
+                style={styles.saveEditBtn}
+              >
+                <Ionicons name="checkmark" size={18} color={colors.primary} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.itemTitle} numberOfLines={2}>
+                  {item.descricao}
+                </Text>
+              </View>
+              <Text style={styles.itemValue}>{formatCurrency(item.valor)}</Text>
+              <TouchableOpacity onPress={() => setIsEditing(true)} style={styles.editBtn}>
+                <Ionicons name="pencil" size={16} color={colors.textMuted} />
+              </TouchableOpacity>
+            </>
+          )}
         </View>
 
         <View style={styles.itemMetaRow}>
@@ -1047,5 +1104,38 @@ const createStyles = (colors: ThemeColors) =>
     },
     iconColor: {
       color: colors.primary,
+    },
+    editWrap: {
+      flex: 1,
+      flexDirection: "row",
+      gap: spacing.sm,
+      alignItems: "center",
+    },
+    editInput: {
+      flex: 2,
+      minHeight: 36,
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.sm,
+      color: colors.text,
+      fontFamily: fonts.medium,
+      fontSize: 13,
+    },
+    editInputValue: {
+      flex: 1,
+      fontFamily: fonts.bold,
+    },
+    saveEditBtn: {
+      width: 36,
+      height: 36,
+      backgroundColor: colors.primarySoft,
+      borderRadius: radii.md,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    editBtn: {
+      padding: spacing.xs,
     },
   });

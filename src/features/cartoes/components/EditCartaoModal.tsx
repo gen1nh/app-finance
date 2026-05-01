@@ -207,31 +207,7 @@ export function EditCartaoModal({
               autoCapitalize="words"
             />
 
-            <View style={styles.fieldWrap}>
-              <Text style={styles.label}>Bandeira</Text>
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.bandeiraList}
-              >
-                {CARTAO_BANDEIRAS.map((bandeira) => {
-                  const selected = cartaoBandeira === bandeira.id;
-                  return (
-                    <TouchableOpacity
-                      key={bandeira.id ?? "sem-bandeira"}
-                      style={[styles.bandeiraChip, selected && styles.bandeiraChipActive]}
-                      onPress={() => setCartaoBandeira(bandeira.id)}
-                      activeOpacity={0.8}
-                    >
-                      <CardBrandBadge bandeira={bandeira.id} compact />
-                      <Text style={[styles.bandeiraChipText, selected && styles.bandeiraChipTextActive]} numberOfLines={1}>
-                        {bandeira.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            </View>
+
 
             <InputField
               label="Ultimos 4 digitos"

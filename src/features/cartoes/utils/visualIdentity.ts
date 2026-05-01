@@ -14,6 +14,7 @@ export type BandeiraOption = {
   shortLabel: string;
   color: string;
   background: string;
+  logoUrl?: string;
 };
 
 export const CARTAO_BANDEIRAS: BandeiraOption[] = [
@@ -30,6 +31,7 @@ export const CARTAO_BANDEIRAS: BandeiraOption[] = [
     shortLabel: "VISA",
     color: "#1A1F71",
     background: "#E9EDFF",
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/800px-Visa_Inc._logo.svg.png",
   },
   {
     id: "mastercard",
@@ -37,6 +39,7 @@ export const CARTAO_BANDEIRAS: BandeiraOption[] = [
     shortLabel: "MC",
     color: "#EB001B",
     background: "#FFF0E5",
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/800px-Mastercard-logo.svg.png",
   },
   {
     id: "elo",
@@ -44,6 +47,7 @@ export const CARTAO_BANDEIRAS: BandeiraOption[] = [
     shortLabel: "ELO",
     color: "#111827",
     background: "#F3F4F6",
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/Link_Elo_logo.png/800px-Link_Elo_logo.png",
   },
   {
     id: "amex",
@@ -51,6 +55,7 @@ export const CARTAO_BANDEIRAS: BandeiraOption[] = [
     shortLabel: "AMEX",
     color: "#006FCF",
     background: "#E6F3FF",
+    logoUrl: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/American_Express_logo_%282018%29.svg/800px-American_Express_logo_%282018%29.svg.png",
   },
   {
     id: "hipercard",
@@ -58,6 +63,7 @@ export const CARTAO_BANDEIRAS: BandeiraOption[] = [
     shortLabel: "HIPER",
     color: "#B91C1C",
     background: "#FEE2E2",
+    logoUrl: "https://logospng.org/download/hipercard/logo-hipercard-2048.png",
   },
   {
     id: "outro",

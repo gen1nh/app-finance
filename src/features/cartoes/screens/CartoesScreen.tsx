@@ -13,9 +13,11 @@ import {
   TextInput,
   TouchableOpacity,
   View,
+  Modal,
 } from "react-native";
 import type { TextInputProps } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
 
 import {
   CardBrandBadge,
@@ -24,7 +26,7 @@ import {
 } from "../components/CardIdentity";
 import { EditCartaoModal } from "../components/EditCartaoModal";
 import { useCartoes } from "../context/CartoesProvider";
-import type { CartaoComInstituicao, Instituicao } from "../types";
+import type { CartaoComInstituicao } from "../types";
 import {
   CARTAO_BANDEIRAS,
   type CartaoBandeira,
@@ -109,37 +111,6 @@ function InputField({
   );
 }
 
-function InstituicaoPill({
-  instituicao,
-  selected,
-  onPress,
-}: {
-  instituicao: Instituicao;
-  selected: boolean;
-  onPress: () => void;
-}) {
-  const styles = useAppStyles(createStyles);
-
-  return (
-    <TouchableOpacity
-      style={[styles.instituicaoPill, selected && styles.instituicaoPillActive]}
-      onPress={onPress}
-      activeOpacity={0.82}
-    >
-      <InstitutionLogo instituicao={instituicao} size="sm" />
-      <Text
-        style={[
-          styles.instituicaoPillText,
-          selected && styles.instituicaoPillTextActive,
-        ]}
-        numberOfLines={1}
-      >
-        {instituicao.nome}
-      </Text>
-    </TouchableOpacity>
-  );
-}
-
 function CartaoItem({
   cartao,
   pending,
@@ -211,6 +182,72 @@ function CartaoItem({
   );
 }
 
+function SelectInstitutionModal({
+  visible,
+  instituicoes,
+  selectedId,
+  onSelect,
+  onClose,
+}: {
+  visible: boolean;
+  instituicoes: any[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onClose: () => void;
+}) {
+  const { colors } = useAppTheme();
+  const styles = useAppStyles(createStyles);
+  
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={styles.modalOverlay}>
+        <View style={styles.institutionSheet}>
+          <View style={styles.institutionSheetHeader}>
+            <Text style={styles.institutionSheetTitle}>Selecione a Instituicao</Text>
+            <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+              <Ionicons name="close" size={24} color={colors.textMuted} />
+            </TouchableOpacity>
+          </View>
+          <ScrollView contentContainerStyle={styles.institutionScroll}>
+            {instituicoes.length === 0 ? (
+               <Text style={styles.emptyTitle}>Sem instituicoes cadastradas.</Text>
+            ) : (
+              instituicoes.map(inst => {
+                const selected = selectedId === inst.id;
+                return (
+                  <TouchableOpacity
+                    key={inst.id}
+                    style={[
+                      styles.institutionOption,
+                      selected && styles.institutionOptionSelected
+                    ]}
+                    onPress={() => {
+                      onSelect(inst.id);
+                      onClose();
+                    }}
+                    activeOpacity={0.8}
+                  >
+                    <InstitutionLogo instituicao={inst} size="md" />
+                    <Text style={[
+                      styles.institutionOptionText,
+                      selected && styles.institutionOptionTextSelected
+                    ]} numberOfLines={1}>
+                      {inst.nome}
+                    </Text>
+                    {selected && (
+                      <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
+                    )}
+                  </TouchableOpacity>
+                );
+              })
+            )}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
 export default function CartoesScreen() {
   const { colors } = useAppTheme();
   const styles = useAppStyles(createStyles);
@@ -242,6 +279,7 @@ export default function CartoesScreen() {
   const [cartaoParaEditar, setCartaoParaEditar] =
     useState<CartaoComInstituicao | null>(null);
   const [isEditingCartao, setIsEditingCartao] = useState(false);
+  const [modalInstituicaoVisible, setModalInstituicaoVisible] = useState(false);
 
   const diaVencimentoNumber = useMemo(
     () => parseDayInput(diaVencimento),
@@ -404,45 +442,36 @@ export default function CartoesScreen() {
           )}
 
           <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Instituicao do cartao</Text>
-              {loading && <ActivityIndicator size="small" color={colors.primary} />}
-            </View>
-
-            {instituicoes.length > 0 ? (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.instituicoesList}
-              >
-                {instituicoes.map((instituicao) => (
-                  <InstituicaoPill
-                    key={instituicao.id}
-                    instituicao={instituicao}
-                    selected={instituicaoSelecionadaId === instituicao.id}
-                    onPress={() => setInstituicaoSelecionadaId(instituicao.id)}
-                  />
-                ))}
-              </ScrollView>
-            ) : (
-              <View style={styles.emptyInline}>
-                <Ionicons name="business-outline" size={18} color={colors.primary} />
-                <Text style={styles.emptyInlineText}>
-                  {loading
-                    ? "Carregando instituicoes..."
-                    : "As instituicoes padrao serao carregadas do banco de dados."}
-                </Text>
-              </View>
-            )}
-            {cartaoErrors.instituicao && (
-              <Text style={styles.sectionError}>{cartaoErrors.instituicao}</Text>
-            )}
-          </View>
-
-          <View style={styles.section}>
             <Text style={styles.sectionTitle}>Novo cartao</Text>
 
             <View style={styles.panel}>
+              <View style={styles.fieldWrap}>
+                <Text style={styles.label}>Instituicao do cartao</Text>
+                <TouchableOpacity 
+                  style={[styles.inputRow, styles.inputRowDefault]}
+                  onPress={() => setModalInstituicaoVisible(true)}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons
+                    name="business-outline"
+                    size={16}
+                    color={colors.textMuted}
+                    style={styles.inputIcon}
+                  />
+                  <Text style={[styles.input, { paddingVertical: 14 }]}>
+                    {instituicaoSelecionadaId 
+                      ? instituicoes.find(i => i.id === instituicaoSelecionadaId)?.nome 
+                      : (loading ? "Carregando..." : "Selecione uma instituicao")}
+                  </Text>
+                  <Ionicons name="chevron-down" size={18} color={colors.textMuted} />
+                </TouchableOpacity>
+                {cartaoErrors.instituicao && (
+                  <Text style={styles.fieldError}>
+                    {cartaoErrors.instituicao}
+                  </Text>
+                )}
+              </View>
+
               <InputField
                 label="Nome do cartao"
                 icon="card-outline"
@@ -452,42 +481,6 @@ export default function CartoesScreen() {
                 error={cartaoErrors.nome}
                 autoCapitalize="words"
               />
-
-              <View style={styles.fieldWrap}>
-                <Text style={styles.label}>Bandeira</Text>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.bandeiraList}
-                >
-                  {CARTAO_BANDEIRAS.map((bandeira) => {
-                    const selected = cartaoBandeira === bandeira.id;
-
-                    return (
-                      <TouchableOpacity
-                        key={bandeira.id ?? "sem-bandeira"}
-                        style={[
-                          styles.bandeiraChip,
-                          selected && styles.bandeiraChipActive,
-                        ]}
-                        onPress={() => setCartaoBandeira(bandeira.id)}
-                        activeOpacity={0.8}
-                      >
-                        <CardBrandBadge bandeira={bandeira.id} compact />
-                        <Text
-                          style={[
-                            styles.bandeiraChipText,
-                            selected && styles.bandeiraChipTextActive,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {bandeira.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </ScrollView>
-              </View>
 
               <InputField
                 label="Ultimos 4 digitos"
@@ -608,6 +601,14 @@ export default function CartoesScreen() {
             setCartaoParaEditar(null);
           }
         }}
+      />
+
+      <SelectInstitutionModal 
+        visible={modalInstituicaoVisible}
+        instituicoes={instituicoes}
+        selectedId={instituicaoSelecionadaId}
+        onSelect={setInstituicaoSelecionadaId}
+        onClose={() => setModalInstituicaoVisible(false)}
       />
     </SafeAreaView>
   );
@@ -781,34 +782,17 @@ const createStyles = (colors: ThemeColors) =>
       fontSize: 15,
       color: colors.text,
     },
-    instituicoesList: {
-      gap: spacing.sm,
-      paddingRight: spacing.xl,
-    },
-    instituicaoPill: {
-      minHeight: 48,
-      maxWidth: 190,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: spacing.sm,
+    pickerContainer: {
       borderWidth: 1,
       borderColor: colors.border,
-      backgroundColor: colors.card,
-      borderRadius: radii.full,
-      paddingHorizontal: spacing.md,
+      borderRadius: radii.md,
+      backgroundColor: colors.surface,
+      overflow: "hidden",
     },
-    instituicaoPillActive: {
-      borderColor: colors.borderStrong,
-      backgroundColor: colors.cardAlt,
-    },
-    instituicaoPillText: {
-      flexShrink: 1,
-      fontFamily: fonts.medium,
-      fontSize: 13,
-      color: colors.textMuted,
-    },
-    instituicaoPillTextActive: {
+    picker: {
+      height: 48,
       color: colors.text,
+      backgroundColor: "transparent",
     },
     formGrid: {
       flexDirection: "row",
@@ -929,5 +913,60 @@ const createStyles = (colors: ThemeColors) =>
       fontSize: 12,
       color: colors.danger,
       lineHeight: 18,
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.5)",
+      justifyContent: "flex-end",
+    },
+    institutionSheet: {
+      backgroundColor: colors.background,
+      borderTopLeftRadius: radii.xl,
+      borderTopRightRadius: radii.xl,
+      maxHeight: "80%",
+    },
+    institutionSheetHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      padding: spacing.xl,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    institutionSheetTitle: {
+      fontFamily: fonts.bold,
+      fontSize: 18,
+      color: colors.text,
+    },
+    closeBtn: {
+      padding: spacing.xs,
+    },
+    institutionScroll: {
+      padding: spacing.xl,
+      gap: spacing.md,
+      paddingBottom: 60,
+    },
+    institutionOption: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.md,
+      padding: spacing.md,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    institutionOptionSelected: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primarySoft,
+    },
+    institutionOptionText: {
+      flex: 1,
+      fontFamily: fonts.semiBold,
+      fontSize: 15,
+      color: colors.text,
+    },
+    institutionOptionTextSelected: {
+      color: colors.primary,
     },
   });
