@@ -35,6 +35,7 @@ import { formatCurrency } from "@/src/shared/utils/formatters";
 import {
   parsePositiveCurrencyInput,
   parsePositiveIntegerInput,
+  formatInputAsCurrency,
 } from "@/src/shared/utils/number";
 
 import { useDividas } from "../context/DividasProvider";
@@ -755,9 +756,9 @@ export default function NovaDividaScreen() {
                 icon="cash-outline"
                 placeholder="0,00"
                 value={valorTotal}
-                onChangeText={setValorTotal}
+                onChangeText={(text) => setValorTotal(formatInputAsCurrency(text))}
                 error={getError("valorTotal", valorTotal)}
-                keyboardType="decimal-pad"
+                keyboardType="numeric"
                 prefix="R$"
               />
               {!recorrente && (
@@ -920,11 +921,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   inputRowDefault: {
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.card,
   },
   inputRowFocused: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.white,
+    backgroundColor: colors.card,
   },
   inputRowError: {
     borderColor: colors.danger,
@@ -1334,19 +1335,20 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.md,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     paddingVertical: spacing.lg,
     borderRadius: radii.lg,
     marginTop: spacing.xs,
-    ...shadows.button,
   },
   saveBtnDisabled: {
-    backgroundColor: colors.border,
-    ...shadows.none,
+    backgroundColor: colors.surface,
+    opacity: 0.5,
   },
   saveBtnText: {
     fontFamily: fonts.bold,
     fontSize: 16,
-    color: colors.white,
+    color: colors.text,
   },
 });

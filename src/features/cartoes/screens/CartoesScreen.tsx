@@ -25,7 +25,7 @@ import {
   parsePositiveIntegerInput,
 } from "@/src/shared/utils/number";
 
-import { CardBrandBadge, InstitutionLogo } from "../components/CardIdentity";
+import { CardBrandBadge, InstitutionLogo, PremiumCreditCard } from "../components/CardIdentity";
 import { EditCartaoModal } from "../components/EditCartaoModal";
 import { useCartoes } from "../context/CartoesProvider";
 import type { CartaoComInstituicao, Instituicao } from "../types";
@@ -148,31 +148,26 @@ function CartaoItem({
   const styles = useAppStyles(createStyles);
   return (
     <View style={[styles.cartaoItem, !cartao.ativo && styles.cartaoItemDisabled]}>
-      <View
-        style={[
-          styles.cartaoAccent,
-          { backgroundColor: cartao.instituicao?.cor_hex ?? colors.primary },
-        ]}
-      />
       <View style={styles.cartaoBody}>
-        <View style={styles.cartaoTopLine}>
-          <View style={styles.cartaoIdentity}>
-            <InstitutionLogo instituicao={cartao.instituicao} size="md" />
-            <View style={styles.cartaoTitleWrap}>
-              <Text style={styles.cartaoNome} numberOfLines={1}>
-              {cartao.nome}
+        <PremiumCreditCard
+          nome={cartao.nome}
+          instituicao={cartao.instituicao}
+          limite={cartao.limite}
+          ultimos_digitos={cartao.ultimos_digitos}
+          selected={cartao.ativo}
+        />
+
+        <View style={styles.cartaoActionsRow}>
+          <View style={styles.cartaoMetaGrid}>
+            <View style={styles.metaItem}>
+              <Text style={styles.metaLabel}>Vencimento</Text>
+              <Text style={styles.metaValue}>dia {cartao.dia_vencimento}</Text>
+            </View>
+            <View style={styles.metaItem}>
+              <Text style={styles.metaLabel}>Fechamento</Text>
+              <Text style={styles.metaValue}>
+                {cartao.dia_fechamento ? `dia ${cartao.dia_fechamento}` : "-"}
               </Text>
-              <Text style={styles.cartaoInstituicao} numberOfLines={1}>
-              {cartao.instituicao?.nome ?? "Instituição removida"}
-              </Text>
-              <View style={styles.cartaoBrandRow}>
-                <CardBrandBadge bandeira={cartao.bandeira} compact />
-                {cartao.ultimos_digitos && (
-                  <Text style={styles.ultimosDigitos}>
-                    final {cartao.ultimos_digitos}
-                  </Text>
-                )}
-              </View>
             </View>
           </View>
 
@@ -183,7 +178,7 @@ function CartaoItem({
               activeOpacity={0.8}
               disabled={pending}
             >
-              <Ionicons name="pencil-outline" size={16} color={colors.textMuted} />
+              <Ionicons name="pencil-outline" size={16} color={colors.text} />
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -201,29 +196,10 @@ function CartaoItem({
                 <Ionicons
                   name={cartao.ativo ? "checkmark-circle" : "pause-circle"}
                   size={18}
-                  color={cartao.ativo ? colors.success : colors.textMuted}
+                  color={cartao.ativo ? colors.white : colors.textMuted}
                 />
               )}
             </TouchableOpacity>
-          </View>
-        </View>
-
-        <View style={styles.cartaoMetaGrid}>
-          <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Vencimento</Text>
-            <Text style={styles.metaValue}>dia {cartao.dia_vencimento}</Text>
-          </View>
-          <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Fechamento</Text>
-            <Text style={styles.metaValue}>
-              {cartao.dia_fechamento ? `dia ${cartao.dia_fechamento}` : "-"}
-            </Text>
-          </View>
-          <View style={styles.metaItem}>
-            <Text style={styles.metaLabel}>Limite</Text>
-            <Text style={styles.metaValue}>
-              {cartao.limite ? formatCurrency(cartao.limite) : "-"}
-            </Text>
           </View>
         </View>
       </View>
@@ -938,117 +914,72 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.md,
   },
   cartaoItem: {
-    flexDirection: "row",
-    overflow: "hidden",
     backgroundColor: colors.card,
-    borderRadius: radii.lg,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.border,
+    padding: spacing.md,
   },
   cartaoItemDisabled: {
-    opacity: 0.64,
-  },
-  cartaoAccent: {
-    width: 6,
+    opacity: 0.6,
   },
   cartaoBody: {
-    flex: 1,
-    padding: spacing.lg,
-    gap: spacing.lg,
+    gap: spacing.md,
   },
-  cartaoTopLine: {
+  cartaoActionsRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: spacing.md,
-  },
-  cartaoIdentity: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  cartaoTitleWrap: {
-    flex: 1,
-  },
-  cartaoNome: {
-    fontFamily: fonts.bold,
-    fontSize: 16,
-    color: colors.text,
-  },
-  cartaoInstituicao: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.textMuted,
-    marginTop: 3,
-  },
-  cartaoBrandRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    marginTop: spacing.sm,
-  },
-  ultimosDigitos: {
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    color: colors.textMuted,
-    marginBottom: 4,
-  },
-  cartaoActions: {
-    flexDirection: "row",
-    gap: spacing.xs,
-    alignItems: "center",
-  },
-  actionBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: radii.full,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  editBtn: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  statusBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: radii.full,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  statusBtnActive: {
-    backgroundColor: colors.successSoft,
-    borderColor: colors.successSoft,
-  },
-  statusBtnMuted: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
   },
   cartaoMetaGrid: {
     flexDirection: "row",
     gap: spacing.sm,
+    flex: 1,
   },
   metaItem: {
     flex: 1,
-    minHeight: 56,
-    borderRadius: radii.md,
+    height: 48,
+    borderRadius: 12,
     backgroundColor: colors.surface,
-    padding: spacing.sm,
+    paddingHorizontal: spacing.sm,
     justifyContent: "center",
   },
   metaLabel: {
     fontFamily: fonts.medium,
-    fontSize: 10,
+    fontSize: 9,
     color: colors.textMuted,
+    textTransform: "uppercase",
   },
   metaValue: {
     fontFamily: fonts.bold,
-    fontSize: 12,
+    fontSize: 11,
     color: colors.text,
-    marginTop: 3,
+    marginTop: 2,
+  },
+  cartaoActions: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginLeft: spacing.md,
+  },
+  actionBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+  },
+  editBtn: {
+    backgroundColor: colors.card,
+    borderColor: colors.borderStrong,
+  },
+  statusBtnActive: {
+    backgroundColor: colors.card,
+    borderColor: colors.white,
+  },
+  statusBtnMuted: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
   },
   emptyState: {
     minHeight: 120,

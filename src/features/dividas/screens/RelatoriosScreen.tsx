@@ -11,10 +11,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { BarChart, PieChart } from "react-native-chart-kit";
 
-import { CardBrandBadge, InstitutionLogo } from "@/src/features/cartoes/components/CardIdentity";
+import { CardBrandBadge, InstitutionLogo, PremiumCreditCard } from "@/src/features/cartoes/components/CardIdentity";
 import { useAppStyles, useAppTheme, fonts, radii, spacing } from "@/src/shared/theme/tokens";
 import type { ThemeColors } from "@/src/shared/theme/tokens";
 import {
+  capitalize,
   formatCurrency,
   formatPercent,
   percentWidth,
@@ -43,12 +44,12 @@ export default function RelatoriosScreen() {
 
   const screenWidth = Dimensions.get("window").width;
   const chartColors = [
-    colors.primary,
-    colors.warning,
-    colors.success,
-    colors.primaryMuted,
-    colors.danger,
-    "#8B5CF6", // purple as fallback
+    "#FFFFFF", // White
+    "#D4D4D4", // Light Gray
+    "#A0A0A0", // Gray
+    "#808080", // Dark Gray
+    "#FFFFFF",
+    "#D4D4D4",
   ];
 
   const pieData = porCartaoAtivo
@@ -63,8 +64,8 @@ export default function RelatoriosScreen() {
   const totalPie = pieData.reduce((total, item) => total + item.population, 0);
 
   const barData = {
-    labels: projecaoMeses.map((m) => m.label.substring(0, 3)),
-    datasets: [{ data: projecaoMeses.map((m) => m.total) }],
+    labels: projecaoMeses.map((m) => capitalize(m.label.substring(0, 3))),
+    datasets: [{ data: projecaoMeses.map((m) => Math.round(m.total)) }],
   };
 
   if (loading) {
@@ -198,8 +199,12 @@ export default function RelatoriosScreen() {
                   backgroundGradientTo: colors.card,
                   backgroundGradientToOpacity: 0,
                   decimalPlaces: 0,
-                  color: (opacity = 1) => `rgba(15, 118, 110, ${opacity})`,
+                  color: (opacity = 1) => `rgba(255, 255, 255, ${opacity})`, // White bars
                   labelColor: () => colors.textMuted,
+                  propsForLabels: {
+                    fontSize: 10,
+                    fontFamily: fonts.medium,
+                  },
                   style: { borderRadius: radii.md },
                   barRadius: 6,
                 }}
@@ -212,7 +217,7 @@ export default function RelatoriosScreen() {
             {projecaoMeses.map((item) => (
               <View key={item.key} style={styles.bankItem}>
                 <View style={styles.bankTopRow}>
-                  <Text style={styles.bankName}>{item.label}</Text>
+                  <Text style={styles.bankName}>{capitalize(item.label)}</Text>
                   <Text style={styles.bankValue}>{formatCurrency(item.total)}</Text>
                 </View>
                 <View style={styles.bankTrack}>
@@ -248,19 +253,40 @@ export default function RelatoriosScreen() {
           ) : (
             <View style={styles.bankList}>
               {totalPie > 0 && (
-                <View style={{ alignItems: "center", marginVertical: spacing.md, backgroundColor: colors.card, borderRadius: radii.md, borderWidth: 1, borderColor: colors.border, padding: spacing.sm }}>
-                  <PieChart
-                    data={pieData}
-                    width={screenWidth - spacing.xl * 2 - spacing.md * 2}
-                    height={160}
-                    chartConfig={{
-                      color: (opacity = 1) => `rgba(15, 118, 110, ${opacity})`,
-                    }}
-                    accessor={"population"}
-                    backgroundColor={"transparent"}
-                    paddingLeft={"0"}
-                    absolute
-                  />
+                <View style={styles.distributionContainer}>
+                  <View style={styles.distributionHeader}>
+                    <Text style={styles.distributionTitle}>Gasto por Cartão</Text>
+                    <Text style={styles.distributionTotal}>{formatCurrency(totalPie)}</Text>
+                  </View>
+                  <View style={styles.contributionBar}>
+                    {pieData.map((item, idx) => (
+                      <View
+                        key={item.name}
+                        style={[
+                          styles.contributionSegment,
+                          {
+                            width: `${(item.population / totalPie) * 100}%`,
+                            backgroundColor: item.color,
+                            borderTopLeftRadius: idx === 0 ? 8 : 0,
+                            borderBottomLeftRadius: idx === 0 ? 8 : 0,
+                            borderTopRightRadius: idx === pieData.length - 1 ? 8 : 0,
+                            borderBottomRightRadius: idx === pieData.length - 1 ? 8 : 0,
+                          },
+                        ]}
+                      />
+                    ))}
+                  </View>
+                  <View style={styles.distributionLegend}>
+                    {pieData.map((item) => (
+                      <View key={item.name} style={styles.legendItem}>
+                        <View style={[styles.legendDot, { backgroundColor: item.color }]} />
+                        <Text style={styles.legendText}>{item.name}</Text>
+                        <Text style={styles.legendPercent}>
+                          {Math.round((item.population / totalPie) * 100)}%
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
                 </View>
               )}
 
@@ -336,44 +362,40 @@ function CardReportItem({
 }) {
   return (
     <View style={styles.bankItem}>
-      <View style={styles.cardReportTopRow}>
-        <InstitutionLogo instituicao={item.cartao?.instituicao} size="md" />
-        <View style={styles.cardReportTitleWrap}>
-          <Text style={styles.bankName} numberOfLines={1}>
-            {item.nomeCartao}
-          </Text>
-          <Text style={styles.cardReportSubtitle} numberOfLines={1}>
-            {item.nomeInstituicao}
-          </Text>
-          <View style={styles.cardReportBrandRow}>
-            <CardBrandBadge bandeira={item.cartao?.bandeira} compact />
-            <Text style={styles.cardReportStatus}>
-              {item.ativo ? "Ativo" : "Inativo/legado"}
-            </Text>
-          </View>
+      <PremiumCreditCard
+        nome={item.nomeCartao}
+        instituicao={item.cartao?.instituicao}
+        limite={item.cartao?.limite}
+        ultimos_digitos={item.cartao?.ultimos_digitos}
+        selected={true}
+      />
+
+      <View style={styles.cardReportInfo}>
+        <View style={styles.bankTopRow}>
+          <Text style={styles.bankName}>Total na Fatura</Text>
+          <Text style={styles.bankValue}>{formatCurrency(item.totalMes)}</Text>
         </View>
-        <Text style={styles.bankValue}>{formatCurrency(item.totalMes)}</Text>
-      </View>
 
-      <View style={styles.bankTrack}>
-        <View
-          style={[
-            styles.bankFill,
-            { width: percentWidth(item.totalMes / maiorFatura) },
-          ]}
-        />
-      </View>
+        <View style={styles.bankTrack}>
+          <View
+            style={[
+              styles.bankFill,
+              { width: percentWidth(item.totalMes / maiorFatura) },
+            ]}
+          />
+        </View>
 
-      <View style={styles.cardReportMetaGrid}>
-        <Text style={styles.bankMeta}>
-          Proximo: {formatCurrency(item.totalProximoMes)}
-        </Text>
-        <Text style={styles.bankMeta}>
-          Pendente: {formatCurrency(item.saldoPendente)}
-        </Text>
-        <Text style={styles.bankMeta}>
-          {item.dividas.length} compra(s) - {item.parcelasPendentes} parcela(s)
-        </Text>
+        <View style={styles.cardReportMetaGrid}>
+          <Text style={styles.bankMeta}>
+            Próximo: {formatCurrency(item.totalProximoMes)}
+          </Text>
+          <Text style={styles.bankMeta}>
+            Pendente: {formatCurrency(item.saldoPendente)}
+          </Text>
+          <Text style={styles.bankMeta}>
+            {item.dividas.length} compras - {item.parcelasPendentes} parcelas
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -535,36 +557,71 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.lg,
-    padding: spacing.lg,
-  },
-  cardReportTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
+    padding: spacing.md,
     gap: spacing.md,
-    marginBottom: spacing.md,
   },
-  cardReportTitleWrap: {
-    flex: 1,
+  cardReportInfo: {
+    gap: spacing.sm,
   },
-  cardReportSubtitle: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.textMuted,
-    marginTop: 2,
+  distributionContainer: {
+    backgroundColor: colors.card,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    marginVertical: spacing.md,
+    gap: spacing.md,
   },
-  cardReportBrandRow: {
+  distributionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  distributionTitle: {
+    fontFamily: fonts.bold,
+    fontSize: 14,
+    color: colors.text,
+  },
+  distributionTotal: {
+    fontFamily: fonts.black,
+    fontSize: 16,
+    color: colors.white,
+  },
+  contributionBar: {
+    height: 12,
+    flexDirection: "row",
+    backgroundColor: colors.surface,
+    borderRadius: 8,
+    overflow: "hidden",
+  },
+  contributionSegment: {
+    height: "100%",
+  },
+  distributionLegend: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.md,
+    marginTop: spacing.xs,
+  },
+  legendItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.sm,
-    marginTop: spacing.sm,
+    gap: 6,
   },
-  cardReportStatus: {
+  legendDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  legendText: {
     fontFamily: fonts.medium,
     fontSize: 11,
     color: colors.textMuted,
   },
-  cardReportMetaGrid: {
-    gap: 3,
+  legendPercent: {
+    fontFamily: fonts.bold,
+    fontSize: 11,
+    color: colors.text,
   },
   bankTopRow: {
     flexDirection: "row",

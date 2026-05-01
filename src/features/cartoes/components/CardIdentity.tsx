@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { View, Text, StyleSheet, Image, type StyleProp, type ViewStyle } from "react-native";
-import { useAppStyles, useAppTheme, fonts, radii, type ThemeColors } from "@/src/shared/theme/tokens";
+import { useAppStyles, useAppTheme, fonts, radii, spacing, shadows, type ThemeColors } from "@/src/shared/theme/tokens";
+import { formatCurrency } from "@/src/shared/utils/formatters";
+import { Ionicons } from "@expo/vector-icons";
 
 import {
   getBandeiraMeta,
@@ -83,6 +85,66 @@ export function InstitutionLogo({
   );
 }
 
+export function PremiumCreditCard({
+  nome,
+  instituicao,
+  limite,
+  ultimos_digitos,
+  selected = false,
+}: {
+  nome: string;
+  instituicao?: InstituicaoVisual | null;
+  limite?: number | null;
+  ultimos_digitos?: string | null;
+  selected?: boolean;
+}) {
+  const { colors } = useAppTheme();
+  const styles = useAppStyles(createStyles);
+  const cardColor = instituicao?.cor_hex ?? "#272727";
+
+  return (
+    <View
+      style={[
+        styles.premiumCard,
+        { backgroundColor: cardColor },
+        selected && styles.premiumCardSelected,
+      ]}
+    >
+      <View style={styles.cardHeader}>
+        <InstitutionLogo instituicao={instituicao} size="sm" style={styles.cardLogo} />
+        <Ionicons name="wifi-outline" size={20} color="rgba(255,255,255,0.6)" style={styles.contactless} />
+      </View>
+
+      <View style={styles.cardBody}>
+        <Text style={styles.cardBalanceLabel}>Limite Disponível</Text>
+        <Text style={styles.cardBalanceValue}>
+          {formatCurrency(limite ?? 0)}
+        </Text>
+      </View>
+
+      <View style={styles.cardFooter}>
+        <Text style={styles.cardHolderName}>{nome.toUpperCase()}</Text>
+        <View style={styles.cardDigitsRow}>
+          <Text style={styles.cardDigitsPrefix}>****</Text>
+          <Text style={styles.cardDigits}>{ultimos_digitos ?? "0000"}</Text>
+        </View>
+      </View>
+
+      {!selected && <View style={styles.cardOverlay} />}
+    </View>
+  );
+}
+
+// Wrapper for Carousel to keep fixed width while Card stays 100%
+export function CarouselPremiumCard(props: React.ComponentProps<typeof PremiumCreditCard>) {
+  const styles = useAppStyles(createStyles);
+  return (
+    <View style={styles.premiumCardCarouselItem}>
+      <PremiumCreditCard {...props} />
+    </View>
+  );
+}
+
 export function CardBrandBadge({
   bandeira,
   compact = false,
@@ -133,6 +195,88 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   logoInitials: {
     fontFamily: fonts.black,
+    color: colors.white,
+  },
+  premiumCard: {
+    width: "100%", // Take full width of container
+    height: 170,
+    borderRadius: 20,
+    justifyContent: "space-between",
+    ...shadows.primary,
+    overflow: "hidden",
+  },
+  cardContent: {
+    flex: 1,
+    padding: spacing.lg,
+    justifyContent: "space-between",
+    zIndex: 1, // Keep content above the overlay
+  },
+  premiumCardCarouselItem: {
+    width: 280, // Fixed width only for the carousel items
+    marginRight: spacing.md,
+  },
+  premiumCardSelected: {
+    borderWidth: 2,
+    borderColor: colors.white,
+  },
+  cardOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.5)", // Darken the card when not selected
+    zIndex: 2, // This was the bug! I will move it to the back or use opacity on content
+  },
+  cardHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  cardLogo: {
+    backgroundColor: "rgba(255,255,255,0.2)",
+    borderColor: "rgba(255,255,255,0.3)",
+  },
+  contactless: {
+    transform: [{ rotate: "90deg" }],
+  },
+  cardBody: {
+    marginTop: spacing.sm,
+  },
+  cardBalanceLabel: {
+    fontFamily: fonts.medium,
+    fontSize: 10,
+    color: "rgba(255,255,255,0.7)",
+    letterSpacing: 1,
+    textTransform: "uppercase",
+  },
+  cardBalanceValue: {
+    fontFamily: fonts.bold,
+    fontSize: 22,
+    color: colors.white,
+    marginTop: 4,
+  },
+  cardFooter: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+  },
+  cardHolderName: {
+    fontFamily: fonts.semiBold,
+    fontSize: 11,
+    color: "rgba(255,255,255,0.8)",
+    letterSpacing: 0.5,
+  },
+  cardDigitsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  cardDigitsPrefix: {
+    fontFamily: fonts.regular,
+    fontSize: 14,
+    color: "rgba(255,255,255,0.5)",
+    marginTop: 4,
+  },
+  cardDigits: {
+    fontFamily: fonts.bold,
+    fontSize: 14,
     color: colors.white,
   },
   brandBadge: {

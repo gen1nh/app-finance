@@ -19,7 +19,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
 
-import { CardBrandBadge, InstitutionLogo } from "@/src/features/cartoes/components/CardIdentity";
+import { CarouselPremiumCard, InstitutionLogo, CardBrandBadge } from "@/src/features/cartoes/components/CardIdentity";
 import { useCartoes } from "@/src/features/cartoes/context/CartoesProvider";
 import type { CartaoComInstituicao } from "@/src/features/cartoes/types";
 import { useAppStyles, useAppTheme, fonts, radii, shadows, spacing } from "@/src/shared/theme/tokens";
@@ -29,7 +29,10 @@ import {
   formatPercent,
   percentWidth,
 } from "@/src/shared/utils/formatters";
-import { parseCurrencyInput } from "@/src/shared/utils/number";
+import {
+  parseCurrencyInput,
+  formatInputAsCurrency,
+} from "@/src/shared/utils/number";
 
 import { DividaCard } from "../components/DividaCard";
 import { EditDividaModal } from "../components/EditDividaModal";
@@ -113,9 +116,15 @@ function PaymentModal({
     if (!visible || !group) return;
 
     setValorPago(
-      group.valorPagoFatura > 0
-        ? String(group.valorPagoFatura)
-        : String(group.totalComJuros || group.totalMes)
+      formatInputAsCurrency(
+        String(
+          Math.round(
+            (group.valorPagoFatura > 0
+              ? group.valorPagoFatura
+              : group.totalComJuros || group.totalMes) * 100
+          )
+        )
+      )
     );
     setJuros(String(group.jurosPercentual));
     setSubmitted(false);
@@ -181,8 +190,8 @@ function PaymentModal({
               <Text style={styles.inputPrefix}>R$</Text>
               <TextInput
                 value={valorPago}
-                onChangeText={setValorPago}
-                keyboardType="decimal-pad"
+                onChangeText={(text) => setValorPago(formatInputAsCurrency(text))}
+                keyboardType="numeric"
                 placeholder="0,00"
                 placeholderTextColor={colors.textMuted}
                 style={styles.input}
@@ -433,47 +442,48 @@ export default function DashboardScreen() {
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterList}
+          contentContainerStyle={styles.premiumCardCarousel}
+          decelerationRate="fast"
+          snapToInterval={280 + spacing.md}
         >
           <TouchableOpacity
             style={[
-              styles.filterChip,
-              selectedFilter === "all" && styles.filterChipActive,
+              styles.allCardsBtn,
+              selectedFilter === "all" && styles.allCardsBtnActive,
             ]}
             onPress={() => setSelectedFilter("all")}
             activeOpacity={0.82}
           >
-            <Ionicons
-              name="albums-outline"
-              size={15}
-              color={selectedFilter === "all" ? colors.white : colors.primary}
-            />
-            <Text
-              style={[
-                styles.filterText,
-                selectedFilter === "all" && styles.filterTextActive,
-              ]}
-            >
+            <View style={styles.allCardsIconWrap}>
+              <Ionicons
+                name="apps-outline"
+                size={24}
+                color={selectedFilter === "all" ? colors.background : colors.white}
+              />
+            </View>
+            <Text style={[
+              styles.allCardsText,
+              selectedFilter === "all" && styles.allCardsTextActive
+            ]}>
               Tudo
             </Text>
           </TouchableOpacity>
 
-          {cartoesAtivos.map((cartao) => {
-            const selected = selectedFilter === cartao.id;
-            return (
-              <TouchableOpacity
-                key={cartao.id}
-                style={[styles.filterChip, selected && styles.filterChipActive]}
-                onPress={() => setSelectedFilter(cartao.id)}
-                activeOpacity={0.82}
-              >
-                <InstitutionLogo instituicao={cartao.instituicao} size="sm" />
-                <Text style={[styles.filterText, selected && styles.filterTextActive]}>
-                  {cartao.nome}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
+          {cartoesAtivos.map((cartao) => (
+            <TouchableOpacity
+              key={cartao.id}
+              onPress={() => setSelectedFilter(cartao.id)}
+              activeOpacity={0.9}
+            >
+              <CarouselPremiumCard
+                nome={cartao.nome}
+                instituicao={cartao.instituicao}
+                limite={cartao.limite}
+                ultimos_digitos={cartao.ultimos_digitos}
+                selected={selectedFilter === cartao.id}
+              />
+            </TouchableOpacity>
+          ))}
         </ScrollView>
 
         <View style={styles.heroCard}>
@@ -846,10 +856,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
-    ...shadows.button,
   },
   quickActionSecondary: {
     flex: 1,
@@ -860,46 +871,60 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.sm,
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
   },
   quickActionPrimaryText: {
     fontFamily: fonts.bold,
     fontSize: 13,
-    color: colors.white,
+    color: colors.text,
+  },
+  quickActionSecondaryText: {
+    fontFamily: fonts.bold,
+    fontSize: 13,
+    color: colors.text,
   },
   quickActionSecondaryText: {
     fontFamily: fonts.bold,
     fontSize: 13,
     color: colors.primary,
   },
-  filterList: {
-    gap: spacing.sm,
+  premiumCardCarousel: {
     paddingBottom: spacing.lg,
+    paddingRight: spacing.xl,
   },
-  filterChip: {
-    minHeight: 42,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    borderRadius: radii.full,
-    borderWidth: 1,
-    borderColor: colors.border,
+  allCardsBtn: {
+    width: 100,
+    height: 170,
+    borderRadius: 20,
     backgroundColor: colors.card,
-    paddingHorizontal: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: spacing.md,
+    gap: spacing.sm,
   },
-  filterChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+  allCardsBtnActive: {
+    backgroundColor: colors.white,
+    borderColor: colors.white,
   },
-  filterText: {
+  allCardsIconWrap: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(255,255,255,0.05)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  allCardsText: {
     fontFamily: fonts.bold,
     fontSize: 13,
-    color: colors.primary,
+    color: colors.textMuted,
   },
-  filterTextActive: {
-    color: colors.white,
+  allCardsTextActive: {
+    color: colors.background,
   },
   heroCard: {
     backgroundColor: colors.card,
@@ -1015,33 +1040,36 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     letterSpacing: 2,
   },
   insightGrid: {
-    gap: spacing.md,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: spacing.sm,
   },
   insightCard: {
+    width: "48.5%", // Side by side cards
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.lg,
-    padding: spacing.lg,
+    padding: spacing.md,
   },
   insightIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 11,
+    width: 30,
+    height: 30,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: spacing.md,
+    marginBottom: spacing.sm,
   },
   insightTitle: {
     fontFamily: fonts.bold,
-    fontSize: 15,
+    fontSize: 12,
     color: colors.text,
-    marginBottom: 4,
+    marginBottom: 2,
   },
   insightText: {
     fontFamily: fonts.regular,
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 10,
+    lineHeight: 14,
     color: colors.textMuted,
   },
   section: {
@@ -1128,14 +1156,16 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
   },
   payInvoiceText: {
     fontFamily: fonts.bold,
     fontSize: 12,
-    color: colors.white,
+    color: colors.text,
   },
   categorySummary: {
     flexDirection: "row",
@@ -1255,7 +1285,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: radii.md,
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.card, // Standard gray background
     paddingHorizontal: spacing.md,
   },
   inputPrefix: {
@@ -1291,6 +1321,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   primaryBtnText: {
     fontFamily: fonts.bold,
     fontSize: 15,
-    color: colors.white,
+    color: colors.text, // Text is now white/standard
   },
 });

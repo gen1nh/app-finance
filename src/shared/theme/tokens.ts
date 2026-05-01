@@ -50,26 +50,26 @@ export const lightColors: ThemeColors = {
 };
 
 export const darkColors: ThemeColors = {
-  background: "#1E1E1E", // VS Code Dark default
-  surface: "#252526",
-  card: "#2D2D30",
-  cardAlt: "#333333",
-  border: "#3E3E42",
-  borderStrong: "#555555",
-  text: "#D4D4D4",
+  background: "#000000", // Pure Black
+  surface: "#121212",
+  card: "#272727", // Dark Gray
+  cardAlt: "#1A1A1A",
+  border: "#333333",
+  borderStrong: "#444444",
+  text: "#FFFFFF", // Pure White
   textMuted: "#A0A0A0",
   textSubtle: "#808080",
-  primary: "#2DD4BF", // Teal 400
-  primarySoft: "#115E59", // Teal 800
-  primaryMuted: "#0D9488", // Teal 500
-  success: "#34D399", // Emerald 400
-  successSoft: "#065F46", // Emerald 800
-  danger: "#FB7185", // Rose 400 (Oposto perfeito)
-  dangerSoft: "#9F1239", // Rose 800
-  warning: "#FBBF24", // Amber 400
-  warningSoft: "#92400E", // Amber 800
+  primary: "#FFFFFF", // Standardized to White
+  primarySoft: "#272727",
+  primaryMuted: "#FFFFFF",
+  success: "#FFFFFF",
+  successSoft: "#272727",
+  danger: "#FFFFFF",
+  dangerSoft: "#272727",
+  warning: "#FFFFFF",
+  warningSoft: "#272727",
   white: "#FFFFFF",
-  info: "#60A5FA", // Blue 400 (Oposto perfeito)
+  info: "#FFFFFF",
 };
 
 export const colors = lightColors; // Fallback for pure backwards compatibility where necessary
@@ -96,22 +96,36 @@ export const fonts = {
   black: "Inter_900Black",
 } as const;
 
-export const radii = {
-  sm: 8,
-  md: 12,
+export const fontSizes = {
+  xs: 10,
+  sm: 12,
+  md: 14,
   lg: 16,
-  xl: 24,
+  xl: 18,
+  "2xl": 20,
+  "3xl": 24,
+  "4xl": 32,
+} as const;
+
+export const radii = {
+  sm: 4,
+  md: 8,
+  lg: 12,
+  xl: 16,
+  "2xl": 24,
   full: 999,
 } as const;
 
 export const spacing = {
+  none: 0,
   xs: 4,
   sm: 8,
   md: 12,
   lg: 16,
-  xl: 20,
+  xl: 16, // Reduced from 24/20
   "2xl": 24,
   "3xl": 32,
+  "4xl": 48,
 } as const;
 
 export const shadows = {

@@ -1,3 +1,8 @@
+export function capitalize(text: string) {
+  if (!text) return "";
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 export function formatCurrency(value: number, options?: { showSymbol?: boolean }) {
   const safeValue = Number.isFinite(value) ? value : 0;
   const formatted = safeValue.toLocaleString("pt-BR", {

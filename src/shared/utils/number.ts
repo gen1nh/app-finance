@@ -1,23 +1,25 @@
 export function parseCurrencyInput(input: string) {
-  const value = input.trim().replace(/[^\d,.]/g, "");
+  // Remove formatting characters to get only digits
+  const cleanValue = input.replace(/[^\d]/g, "");
+  if (!cleanValue) return null;
 
-  if (!value) return null;
-
-  const lastComma = value.lastIndexOf(",");
-  const lastDot = value.lastIndexOf(".");
-  let normalized = value;
-
-  if (lastComma > lastDot) {
-    normalized = value.replace(/\./g, "").replace(",", ".");
-  } else if (lastDot >= 0) {
-    const dotParts = value.split(".");
-    const lastPart = dotParts[dotParts.length - 1];
-    const looksLikeThousands = dotParts.length > 2 || lastPart.length === 3;
-    normalized = looksLikeThousands ? value.replace(/\./g, "") : value.replace(/,/g, "");
-  }
-
-  const parsed = Number(normalized);
+  // Convert to number (cents to decimals)
+  const parsed = Number(cleanValue) / 100;
   return Number.isFinite(parsed) ? parsed : null;
+}
+
+/**
+ * Formats a string of digits into a Brazilian currency mask (e.g., "300000" -> "3.000,00")
+ */
+export function formatInputAsCurrency(text: string) {
+  const digits = text.replace(/[^\d]/g, "");
+  if (!digits) return "";
+
+  const value = Number(digits) / 100;
+  return value.toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 export function parsePositiveCurrencyInput(input: string) {
