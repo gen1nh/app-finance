@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,17 +16,12 @@ import {
 } from "react-native";
 import type { TextInputProps } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as Haptics from "expo-haptics";
 
-import { useAppStyles, useAppTheme, fonts, radii, shadows, spacing } from "@/src/shared/theme/tokens";
-import type { ThemeColors } from "@/src/shared/theme/tokens";
-import { formatCurrency } from "@/src/shared/utils/formatters";
 import {
-  parsePositiveCurrencyInput,
-  parsePositiveIntegerInput,
-} from "@/src/shared/utils/number";
-
-import { CardBrandBadge, InstitutionLogo, PremiumCreditCard } from "../components/CardIdentity";
+  CardBrandBadge,
+  InstitutionLogo,
+  PremiumCreditCard,
+} from "../components/CardIdentity";
 import { EditCartaoModal } from "../components/EditCartaoModal";
 import { useCartoes } from "../context/CartoesProvider";
 import type { CartaoComInstituicao, Instituicao } from "../types";
@@ -34,7 +30,18 @@ import {
   type CartaoBandeira,
 } from "../utils/visualIdentity";
 
-const PRESET_COLORS = ["#0F766E", "#2563EB", "#7C3AED", "#D97706", "#BE123C"];
+import {
+  fonts,
+  radii,
+  spacing,
+  useAppStyles,
+  useAppTheme,
+} from "@/src/shared/theme/tokens";
+import type { ThemeColors } from "@/src/shared/theme/tokens";
+import {
+  parsePositiveCurrencyInput,
+  parsePositiveIntegerInput,
+} from "@/src/shared/utils/number";
 
 type InputFieldProps = {
   label: string;
@@ -81,7 +88,7 @@ function InputField({
         <Ionicons
           name={icon}
           size={16}
-          color={focused ? colors.primary : colors.textMuted}
+          color={focused ? colors.text : colors.textMuted}
           style={styles.inputIcon}
         />
         {prefix && <Text style={styles.prefix}>{prefix}</Text>}
@@ -112,11 +119,12 @@ function InstituicaoPill({
   onPress: () => void;
 }) {
   const styles = useAppStyles(createStyles);
+
   return (
     <TouchableOpacity
       style={[styles.instituicaoPill, selected && styles.instituicaoPillActive]}
       onPress={onPress}
-      activeOpacity={0.8}
+      activeOpacity={0.82}
     >
       <InstitutionLogo instituicao={instituicao} size="sm" />
       <Text
@@ -146,61 +154,57 @@ function CartaoItem({
   colors: ThemeColors;
 }) {
   const styles = useAppStyles(createStyles);
+
   return (
     <View style={[styles.cartaoItem, !cartao.ativo && styles.cartaoItemDisabled]}>
-      <View style={styles.cartaoBody}>
-        <PremiumCreditCard
-          nome={cartao.nome}
-          instituicao={cartao.instituicao}
-          limite={cartao.limite}
-          ultimos_digitos={cartao.ultimos_digitos}
-          selected={cartao.ativo}
-        />
+      <PremiumCreditCard
+        nome={cartao.nome}
+        instituicao={cartao.instituicao}
+        limite={cartao.limite}
+        ultimos_digitos={cartao.ultimos_digitos}
+        selected={cartao.ativo}
+      />
 
-        <View style={styles.cartaoActionsRow}>
-          <View style={styles.cartaoMetaGrid}>
-            <View style={styles.metaItem}>
-              <Text style={styles.metaLabel}>Vencimento</Text>
-              <Text style={styles.metaValue}>dia {cartao.dia_vencimento}</Text>
-            </View>
-            <View style={styles.metaItem}>
-              <Text style={styles.metaLabel}>Fechamento</Text>
-              <Text style={styles.metaValue}>
-                {cartao.dia_fechamento ? `dia ${cartao.dia_fechamento}` : "-"}
-              </Text>
-            </View>
+      <View style={styles.cartaoActionsRow}>
+        <View style={styles.cartaoMetaGrid}>
+          <View style={styles.metaItem}>
+            <Text style={styles.metaLabel}>Vencimento</Text>
+            <Text style={styles.metaValue}>dia {cartao.dia_vencimento}</Text>
           </View>
-
-          <View style={styles.cartaoActions}>
-            <TouchableOpacity
-              style={[styles.actionBtn, styles.editBtn]}
-              onPress={onEdit}
-              activeOpacity={0.8}
-              disabled={pending}
-            >
-              <Ionicons name="pencil-outline" size={16} color={colors.text} />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={[
-                styles.actionBtn,
-                cartao.ativo ? styles.statusBtnActive : styles.statusBtnMuted,
-              ]}
-              onPress={onToggle}
-              activeOpacity={0.8}
-              disabled={pending}
-            >
-              {pending ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <Ionicons
-                  name={cartao.ativo ? "checkmark-circle" : "pause-circle"}
-                  size={18}
-                  color={cartao.ativo ? colors.white : colors.textMuted}
-                />
-              )}
-            </TouchableOpacity>
+          <View style={styles.metaItem}>
+            <Text style={styles.metaLabel}>Fechamento</Text>
+            <Text style={styles.metaValue}>
+              {cartao.dia_fechamento ? `dia ${cartao.dia_fechamento}` : "-"}
+            </Text>
           </View>
+        </View>
+
+        <View style={styles.cartaoActions}>
+          <TouchableOpacity
+            style={[styles.actionBtn, pending && styles.actionBtnDisabled]}
+            onPress={onEdit}
+            activeOpacity={0.8}
+            disabled={pending}
+          >
+            <Ionicons name="pencil-outline" size={17} color={colors.text} />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.actionBtn, pending && styles.actionBtnDisabled]}
+            onPress={onToggle}
+            activeOpacity={0.8}
+            disabled={pending}
+          >
+            {pending ? (
+              <ActivityIndicator size="small" color={colors.text} />
+            ) : (
+              <Ionicons
+                name={cartao.ativo ? "checkmark-circle" : "pause-circle"}
+                size={18}
+                color={cartao.ativo ? colors.text : colors.textMuted}
+              />
+            )}
+          </TouchableOpacity>
         </View>
       </View>
     </View>
@@ -217,15 +221,12 @@ export default function CartoesScreen() {
     refreshing,
     error,
     refresh,
-    addInstituicao,
     addCartao,
     updateCartao,
     toggleCartaoAtivo,
     isOperacaoEmAndamento,
   } = useCartoes();
 
-  const [instituicaoNome, setInstituicaoNome] = useState("");
-  const [instituicaoCor, setInstituicaoCor] = useState(PRESET_COLORS[0]);
   const [instituicaoSelecionadaId, setInstituicaoSelecionadaId] = useState<
     string | null
   >(null);
@@ -236,12 +237,10 @@ export default function CartoesScreen() {
   const [diaVencimento, setDiaVencimento] = useState("");
   const [diaFechamento, setDiaFechamento] = useState("");
   const [limite, setLimite] = useState("");
-  const [savingInstituicao, setSavingInstituicao] = useState(false);
   const [savingCartao, setSavingCartao] = useState(false);
-  const [submittedInstituicao, setSubmittedInstituicao] = useState(false);
   const [submittedCartao, setSubmittedCartao] = useState(false);
-
-  const [cartaoParaEditar, setCartaoParaEditar] = useState<CartaoComInstituicao | null>(null);
+  const [cartaoParaEditar, setCartaoParaEditar] =
+    useState<CartaoComInstituicao | null>(null);
   const [isEditingCartao, setIsEditingCartao] = useState(false);
 
   const diaVencimentoNumber = useMemo(
@@ -261,15 +260,17 @@ export default function CartoesScreen() {
     [ultimosDigitos]
   );
 
-  const instituicaoError =
-    submittedInstituicao && instituicaoNome.trim().length < 2
-      ? "Use pelo menos 2 letras."
-      : undefined;
-
   const cartaoErrors = useMemo(() => {
     const errors: Partial<
-      Record<"nome" | "vencimento" | "fechamento" | "limite" | "ultimosDigitos", string>
+      Record<
+        "instituicao" | "nome" | "vencimento" | "fechamento" | "limite" | "ultimosDigitos",
+        string
+      >
     > = {};
+
+    if (submittedCartao && !instituicaoSelecionadaId) {
+      errors.instituicao = "Escolha a instituicao do cartao.";
+    }
 
     if (submittedCartao && cartaoNome.trim().length < 2) {
       errors.nome = "Use pelo menos 2 letras.";
@@ -301,6 +302,7 @@ export default function CartoesScreen() {
     diaFechamento,
     diaFechamentoNumber,
     diaVencimentoNumber,
+    instituicaoSelecionadaId,
     limite,
     limiteNumber,
     submittedCartao,
@@ -308,7 +310,6 @@ export default function CartoesScreen() {
     ultimosDigitosNormalizados,
   ]);
 
-  const instituicaoFormValid = instituicaoNome.trim().length >= 2;
   const cartaoFormValid =
     !!instituicaoSelecionadaId &&
     cartaoNome.trim().length >= 2 &&
@@ -332,37 +333,13 @@ export default function CartoesScreen() {
     }
   }, [instituicoes, instituicaoSelecionadaId]);
 
-  async function handleCreateInstituicao() {
-    setSubmittedInstituicao(true);
-    if (!instituicaoFormValid || savingInstituicao) return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
-    setSavingInstituicao(true);
-
-    const { data, error: caughtError } = await addInstituicao({
-      nome: instituicaoNome,
-      cor_hex: instituicaoCor,
-      tipo: "banco",
-    });
-
-    setSavingInstituicao(false);
-
-    if (caughtError) {
-      Alert.alert("Erro ao salvar", caughtError.message);
-      return;
-    }
-
-    setInstituicaoNome("");
-    setSubmittedInstituicao(false);
-    if (data) setInstituicaoSelecionadaId(data.id);
-  }
-
   async function handleCreateCartao() {
     setSubmittedCartao(true);
+
     if (!cartaoFormValid || savingCartao || !instituicaoSelecionadaId) return;
     if (diaVencimentoNumber === null) return;
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setSavingCartao(true);
 
     const { error: caughtError } = await addCartao({
@@ -415,7 +392,7 @@ export default function CartoesScreen() {
             </View>
             <View style={styles.headerTextWrap}>
               <Text style={styles.eyebrow}>CARTEIRAS</Text>
-              <Text style={styles.title}>Cartões e instituições</Text>
+              <Text style={styles.title}>Cartoes</Text>
             </View>
           </View>
 
@@ -428,59 +405,11 @@ export default function CartoesScreen() {
 
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Instituições</Text>
+              <Text style={styles.sectionTitle}>Instituicao do cartao</Text>
               {loading && <ActivityIndicator size="small" color={colors.primary} />}
             </View>
 
-            <View style={styles.panel}>
-              <InputField
-                label="Nome"
-                icon="business-outline"
-                placeholder="Ex: Nubank, Itaú, Inter"
-                value={instituicaoNome}
-                onChangeText={setInstituicaoNome}
-                error={instituicaoError}
-                autoCapitalize="words"
-              />
-
-              <View style={styles.colorRow}>
-                {PRESET_COLORS.map((color) => (
-                  <TouchableOpacity
-                    key={color}
-                    style={[
-                      styles.colorSwatch,
-                      { backgroundColor: color },
-                      instituicaoCor === color && styles.colorSwatchActive,
-                    ]}
-                    onPress={() => setInstituicaoCor(color)}
-                    activeOpacity={0.8}
-                    accessibilityLabel={`Cor ${color}`}
-                  />
-                ))}
-              </View>
-
-              <TouchableOpacity
-                style={[
-                  styles.primaryBtn,
-                  (!instituicaoFormValid || savingInstituicao) &&
-                    styles.primaryBtnDisabled,
-                ]}
-                onPress={handleCreateInstituicao}
-                activeOpacity={instituicaoFormValid && !savingInstituicao ? 0.85 : 1}
-                disabled={savingInstituicao}
-              >
-                {savingInstituicao ? (
-                  <ActivityIndicator size="small" color={colors.white} />
-                ) : (
-                  <Ionicons name="add-circle" size={19} color={colors.white} />
-                )}
-                <Text style={styles.primaryBtnText}>
-                  {savingInstituicao ? "Salvando..." : "Adicionar instituição"}
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            {instituicoes.length > 0 && (
+            {instituicoes.length > 0 ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -495,26 +424,29 @@ export default function CartoesScreen() {
                   />
                 ))}
               </ScrollView>
+            ) : (
+              <View style={styles.emptyInline}>
+                <Ionicons name="business-outline" size={18} color={colors.primary} />
+                <Text style={styles.emptyInlineText}>
+                  {loading
+                    ? "Carregando instituicoes..."
+                    : "As instituicoes padrao serao carregadas do banco de dados."}
+                </Text>
+              </View>
+            )}
+            {cartaoErrors.instituicao && (
+              <Text style={styles.sectionError}>{cartaoErrors.instituicao}</Text>
             )}
           </View>
 
           <View style={styles.section}>
-            <Text style={styles.sectionTitle}>Novo cartão</Text>
+            <Text style={styles.sectionTitle}>Novo cartao</Text>
 
             <View style={styles.panel}>
-              {instituicoes.length === 0 && (
-                <View style={styles.emptyInline}>
-                  <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
-                  <Text style={styles.emptyInlineText}>
-                    Cadastre uma instituição para criar o primeiro cartão.
-                  </Text>
-                </View>
-              )}
-
               <InputField
-                label="Nome do cartão"
+                label="Nome do cartao"
                 icon="card-outline"
-                placeholder="Ex: Crédito principal"
+                placeholder="Ex: Credito principal"
                 value={cartaoNome}
                 onChangeText={setCartaoNome}
                 error={cartaoErrors.nome}
@@ -616,12 +548,12 @@ export default function CartoesScreen() {
                 disabled={savingCartao || instituicoes.length === 0}
               >
                 {savingCartao ? (
-                  <ActivityIndicator size="small" color={colors.white} />
+                  <ActivityIndicator size="small" color={colors.text} />
                 ) : (
-                  <Ionicons name="checkmark-circle" size={19} color={colors.white} />
+                  <Ionicons name="checkmark-circle" size={19} color={colors.text} />
                 )}
                 <Text style={styles.primaryBtnText}>
-                  {savingCartao ? "Salvando..." : "Salvar cartão"}
+                  {savingCartao ? "Salvando..." : "Salvar cartao"}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -629,14 +561,14 @@ export default function CartoesScreen() {
 
           <View style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Cartões cadastrados</Text>
+              <Text style={styles.sectionTitle}>Cartoes cadastrados</Text>
               <Text style={styles.countText}>{cartoesComInstituicao.length}</Text>
             </View>
 
             {cartoesComInstituicao.length === 0 ? (
               <View style={styles.emptyState}>
                 <Ionicons name="card-outline" size={24} color={colors.textMuted} />
-                <Text style={styles.emptyTitle}>Nenhum cartão cadastrado</Text>
+                <Text style={styles.emptyTitle}>Nenhum cartao cadastrado</Text>
               </View>
             ) : (
               <View style={styles.cartoesList}>
@@ -681,337 +613,321 @@ export default function CartoesScreen() {
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scroll: {
-    padding: spacing.xl,
-    paddingBottom: 48,
-    gap: spacing.xl,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.lg,
-  },
-  headerIconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: radii.lg,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerTextWrap: {
-    flex: 1,
-  },
-  eyebrow: {
-    fontFamily: fonts.bold,
-    fontSize: 11,
-    color: colors.primary,
-    letterSpacing: 1.5,
-  },
-  title: {
-    fontFamily: fonts.extraBold,
-    fontSize: 24,
-    color: colors.text,
-    marginTop: spacing.xs,
-  },
-  section: {
-    gap: spacing.md,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  sectionTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 17,
-    color: colors.text,
-  },
-  countText: {
-    fontFamily: fonts.bold,
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  panel: {
-    backgroundColor: colors.card,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.lg,
-    gap: spacing.lg,
-    ...shadows.none,
-  },
-  fieldWrap: {
-    gap: spacing.sm,
-  },
-  label: {
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-  inputRow: {
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: radii.md,
-    borderWidth: 1,
-    paddingHorizontal: spacing.md,
-  },
-  inputRowDefault: {
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  inputRowFocused: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  inputRowError: {
-    borderColor: colors.danger,
-  },
-  inputIcon: {
-    marginRight: spacing.sm,
-  },
-  prefix: {
-    fontFamily: fonts.medium,
-    fontSize: 14,
-    color: colors.textMuted,
-    marginRight: spacing.xs,
-  },
-  input: {
-    flex: 1,
-    fontFamily: fonts.medium,
-    fontSize: 15,
-    color: colors.text,
-    padding: 0,
-    margin: 0,
-  },
-  fieldError: {
-    fontFamily: fonts.medium,
-    fontSize: 11,
-    color: colors.danger,
-  },
-  colorRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.md,
-  },
-  colorSwatch: {
-    width: 34,
-    height: 34,
-    borderRadius: radii.full,
-    borderWidth: 3,
-    borderColor: colors.card,
-  },
-  colorSwatchActive: {
-    borderColor: colors.text,
-  },
-  bandeiraList: {
-    gap: spacing.sm,
-    paddingRight: spacing.xl,
-  },
-  bandeiraChip: {
-    minWidth: 116,
-    minHeight: 42,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.sm,
-  },
-  bandeiraChipActive: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  bandeiraChipText: {
-    flex: 1,
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.textMuted,
-  },
-  bandeiraChipTextActive: {
-    color: colors.text,
-  },
-  primaryBtn: {
-    minHeight: 50,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.sm,
-    backgroundColor: colors.primary,
-    borderRadius: radii.md,
-    paddingHorizontal: spacing.lg,
-    ...shadows.button,
-  },
-  primaryBtnDisabled: {
-    backgroundColor: colors.borderStrong,
-    ...shadows.none,
-  },
-  primaryBtnText: {
-    fontFamily: fonts.bold,
-    fontSize: 15,
-    color: colors.white,
-  },
-  instituicoesList: {
-    gap: spacing.sm,
-    paddingRight: spacing.xl,
-  },
-  instituicaoPill: {
-    minHeight: 42,
-    maxWidth: 180,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.card,
-    borderRadius: radii.full,
-    paddingHorizontal: spacing.md,
-  },
-  instituicaoPillActive: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
-  },
-  instituicaoPillText: {
-    flexShrink: 1,
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  instituicaoPillTextActive: {
-    color: colors.text,
-  },
-  formGrid: {
-    flexDirection: "row",
-    gap: spacing.md,
-  },
-  gridItem: {
-    flex: 1,
-  },
-  emptyInline: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    backgroundColor: colors.primarySoft,
-    borderRadius: radii.md,
-    padding: spacing.md,
-  },
-  emptyInlineText: {
-    flex: 1,
-    fontFamily: fonts.medium,
-    fontSize: 13,
-    color: colors.primary,
-    lineHeight: 18,
-  },
-  cartoesList: {
-    gap: spacing.md,
-  },
-  cartaoItem: {
-    backgroundColor: colors.card,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.md,
-  },
-  cartaoItemDisabled: {
-    opacity: 0.6,
-  },
-  cartaoBody: {
-    gap: spacing.md,
-  },
-  cartaoActionsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  cartaoMetaGrid: {
-    flexDirection: "row",
-    gap: spacing.sm,
-    flex: 1,
-  },
-  metaItem: {
-    flex: 1,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.sm,
-    justifyContent: "center",
-  },
-  metaLabel: {
-    fontFamily: fonts.medium,
-    fontSize: 9,
-    color: colors.textMuted,
-    textTransform: "uppercase",
-  },
-  metaValue: {
-    fontFamily: fonts.bold,
-    fontSize: 11,
-    color: colors.text,
-    marginTop: 2,
-  },
-  cartaoActions: {
-    flexDirection: "row",
-    gap: spacing.sm,
-    marginLeft: spacing.md,
-  },
-  actionBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 1,
-  },
-  editBtn: {
-    backgroundColor: colors.card,
-    borderColor: colors.borderStrong,
-  },
-  statusBtnActive: {
-    backgroundColor: colors.card,
-    borderColor: colors.white,
-  },
-  statusBtnMuted: {
-    backgroundColor: colors.surface,
-    borderColor: colors.border,
-  },
-  emptyState: {
-    minHeight: 120,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: spacing.sm,
-    borderRadius: radii.lg,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.card,
-  },
-  emptyTitle: {
-    fontFamily: fonts.bold,
-    fontSize: 14,
-    color: colors.textMuted,
-  },
-  errorBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    backgroundColor: colors.dangerSoft,
-    borderWidth: 1,
-    borderColor: colors.danger,
-    borderRadius: radii.md,
-    padding: spacing.md,
-  },
-  errorText: {
-    flex: 1,
-    fontFamily: fonts.medium,
-    fontSize: 12,
-    color: colors.danger,
-    lineHeight: 18,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    scroll: {
+      padding: spacing.xl,
+      paddingBottom: 48,
+      gap: spacing.xl,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.lg,
+    },
+    headerIconWrap: {
+      width: 48,
+      height: 48,
+      borderRadius: radii.lg,
+      backgroundColor: colors.primarySoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    headerTextWrap: {
+      flex: 1,
+    },
+    eyebrow: {
+      fontFamily: fonts.bold,
+      fontSize: 11,
+      color: colors.primary,
+      letterSpacing: 1.5,
+    },
+    title: {
+      fontFamily: fonts.extraBold,
+      fontSize: 24,
+      color: colors.text,
+      marginTop: spacing.xs,
+    },
+    section: {
+      gap: spacing.md,
+    },
+    sectionHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    sectionTitle: {
+      fontFamily: fonts.bold,
+      fontSize: 17,
+      color: colors.text,
+    },
+    sectionError: {
+      fontFamily: fonts.medium,
+      fontSize: 11,
+      color: colors.danger,
+    },
+    countText: {
+      fontFamily: fonts.bold,
+      fontSize: 13,
+      color: colors.textMuted,
+    },
+    panel: {
+      backgroundColor: colors.card,
+      borderRadius: radii.lg,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.lg,
+      gap: spacing.lg,
+    },
+    fieldWrap: {
+      gap: spacing.sm,
+    },
+    label: {
+      fontFamily: fonts.medium,
+      fontSize: 12,
+      color: colors.textMuted,
+    },
+    inputRow: {
+      minHeight: 48,
+      flexDirection: "row",
+      alignItems: "center",
+      borderRadius: radii.md,
+      borderWidth: 1,
+      paddingHorizontal: spacing.md,
+    },
+    inputRowDefault: {
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+    },
+    inputRowFocused: {
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.card,
+    },
+    inputRowError: {
+      borderColor: colors.danger,
+    },
+    inputIcon: {
+      marginRight: spacing.sm,
+    },
+    prefix: {
+      fontFamily: fonts.medium,
+      fontSize: 14,
+      color: colors.textMuted,
+      marginRight: spacing.xs,
+    },
+    input: {
+      flex: 1,
+      fontFamily: fonts.medium,
+      fontSize: 15,
+      color: colors.text,
+      padding: 0,
+      margin: 0,
+    },
+    fieldError: {
+      fontFamily: fonts.medium,
+      fontSize: 11,
+      color: colors.danger,
+    },
+    bandeiraList: {
+      gap: spacing.sm,
+      paddingRight: spacing.xl,
+    },
+    bandeiraChip: {
+      minWidth: 116,
+      minHeight: 48,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surface,
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.sm,
+    },
+    bandeiraChipActive: {
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.cardAlt,
+    },
+    bandeiraChipText: {
+      flex: 1,
+      fontFamily: fonts.medium,
+      fontSize: 12,
+      color: colors.textMuted,
+    },
+    bandeiraChipTextActive: {
+      color: colors.text,
+    },
+    primaryBtn: {
+      minHeight: 48,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: spacing.sm,
+      backgroundColor: colors.cardAlt,
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      borderRadius: radii.md,
+      paddingHorizontal: spacing.lg,
+    },
+    primaryBtnDisabled: {
+      opacity: 0.5,
+    },
+    primaryBtnText: {
+      fontFamily: fonts.bold,
+      fontSize: 15,
+      color: colors.text,
+    },
+    instituicoesList: {
+      gap: spacing.sm,
+      paddingRight: spacing.xl,
+    },
+    instituicaoPill: {
+      minHeight: 48,
+      maxWidth: 190,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.card,
+      borderRadius: radii.full,
+      paddingHorizontal: spacing.md,
+    },
+    instituicaoPillActive: {
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.cardAlt,
+    },
+    instituicaoPillText: {
+      flexShrink: 1,
+      fontFamily: fonts.medium,
+      fontSize: 13,
+      color: colors.textMuted,
+    },
+    instituicaoPillTextActive: {
+      color: colors.text,
+    },
+    formGrid: {
+      flexDirection: "row",
+      gap: spacing.md,
+    },
+    gridItem: {
+      flex: 1,
+    },
+    emptyInline: {
+      minHeight: 56,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      backgroundColor: colors.card,
+      borderRadius: radii.md,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+    },
+    emptyInlineText: {
+      flex: 1,
+      fontFamily: fonts.medium,
+      fontSize: 13,
+      color: colors.textMuted,
+      lineHeight: 18,
+    },
+    cartoesList: {
+      gap: spacing.md,
+    },
+    cartaoItem: {
+      backgroundColor: colors.card,
+      borderRadius: radii.xl,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: spacing.md,
+      gap: spacing.md,
+    },
+    cartaoItemDisabled: {
+      opacity: 0.72,
+    },
+    cartaoActionsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: spacing.md,
+    },
+    cartaoMetaGrid: {
+      flex: 1,
+      flexDirection: "row",
+      gap: spacing.sm,
+    },
+    metaItem: {
+      flex: 1,
+      minHeight: 48,
+      borderRadius: radii.md,
+      backgroundColor: colors.surface,
+      paddingHorizontal: spacing.sm,
+      justifyContent: "center",
+    },
+    metaLabel: {
+      fontFamily: fonts.medium,
+      fontSize: 9,
+      color: colors.textMuted,
+      textTransform: "uppercase",
+    },
+    metaValue: {
+      fontFamily: fonts.bold,
+      fontSize: 11,
+      color: colors.text,
+      marginTop: 2,
+    },
+    cartaoActions: {
+      flexDirection: "row",
+      gap: spacing.sm,
+    },
+    actionBtn: {
+      width: 48,
+      height: 48,
+      borderRadius: radii.md,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.cardAlt,
+    },
+    actionBtnDisabled: {
+      opacity: 0.5,
+    },
+    emptyState: {
+      minHeight: 120,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: spacing.sm,
+      borderRadius: radii.lg,
+      borderWidth: 1,
+      borderStyle: "dashed",
+      borderColor: colors.borderStrong,
+      backgroundColor: colors.card,
+    },
+    emptyTitle: {
+      fontFamily: fonts.bold,
+      fontSize: 14,
+      color: colors.textMuted,
+    },
+    errorBox: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: spacing.sm,
+      backgroundColor: colors.dangerSoft,
+      borderWidth: 1,
+      borderColor: colors.danger,
+      borderRadius: radii.md,
+      padding: spacing.md,
+    },
+    errorText: {
+      flex: 1,
+      fontFamily: fonts.medium,
+      fontSize: 12,
+      color: colors.danger,
+      lineHeight: 18,
+    },
+  });

@@ -9,9 +9,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { BarChart, PieChart } from "react-native-chart-kit";
+import { BarChart } from "react-native-chart-kit";
 
-import { CardBrandBadge, InstitutionLogo, PremiumCreditCard } from "@/src/features/cartoes/components/CardIdentity";
+import { InstitutionLogo, PremiumCreditCard } from "@/src/features/cartoes/components/CardIdentity";
 import { useAppStyles, useAppTheme, fonts, radii, spacing } from "@/src/shared/theme/tokens";
 import type { ThemeColors } from "@/src/shared/theme/tokens";
 import {
@@ -562,6 +562,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   cardReportInfo: {
     gap: spacing.sm,
+  },
+  cardReportMetaGrid: {
+    gap: spacing.xs,
   },
   distributionContainer: {
     backgroundColor: colors.card,

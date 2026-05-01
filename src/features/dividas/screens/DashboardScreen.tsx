@@ -227,9 +227,9 @@ function PaymentModal({
             activeOpacity={0.85}
           >
             {isSaving ? (
-              <ActivityIndicator size="small" color={colors.white} />
+              <ActivityIndicator size="small" color={colors.text} />
             ) : (
-              <Ionicons name="checkmark-circle" size={19} color={colors.white} />
+              <Ionicons name="checkmark-circle" size={19} color={colors.text} />
             )}
             <Text style={styles.primaryBtnText}>
               {isSaving ? "Salvando..." : "Salvar pagamento"}
@@ -425,7 +425,7 @@ export default function DashboardScreen() {
             onPress={() => router.push("/nova-divida")}
             activeOpacity={0.85}
           >
-            <Ionicons name="add-circle" size={19} color={colors.white} />
+            <Ionicons name="add-circle" size={19} color={colors.text} />
             <Text style={styles.quickActionPrimaryText}>Nova compra</Text>
           </TouchableOpacity>
 
@@ -458,7 +458,7 @@ export default function DashboardScreen() {
               <Ionicons
                 name="apps-outline"
                 size={24}
-                color={selectedFilter === "all" ? colors.background : colors.white}
+                color={colors.text}
               />
             </View>
             <Text style={[
@@ -652,7 +652,7 @@ export default function DashboardScreen() {
                     activeOpacity={0.85}
                     disabled={!grupo.cartaoId}
                   >
-                    <Ionicons name="cash-outline" size={16} color={colors.white} />
+                    <Ionicons name="cash-outline" size={16} color={colors.text} />
                     <Text style={styles.payInvoiceText}>Pagar fatura</Text>
                   </TouchableOpacity>
                 </View>
@@ -856,7 +856,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    backgroundColor: colors.card,
+    backgroundColor: colors.cardAlt,
     borderWidth: 1,
     borderColor: colors.borderStrong,
     borderRadius: radii.md,
@@ -883,11 +883,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   quickActionSecondaryText: {
     fontFamily: fonts.bold,
     fontSize: 13,
-    color: colors.text,
-  },
-  quickActionSecondaryText: {
-    fontFamily: fonts.bold,
-    fontSize: 13,
     color: colors.primary,
   },
   premiumCardCarousel: {
@@ -896,8 +891,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   allCardsBtn: {
     width: 100,
-    height: 170,
-    borderRadius: 20,
+    height: 176,
+    borderRadius: radii.xl,
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.borderStrong,
@@ -907,8 +902,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     gap: spacing.sm,
   },
   allCardsBtnActive: {
-    backgroundColor: colors.white,
-    borderColor: colors.white,
+    backgroundColor: colors.cardAlt,
+    borderColor: colors.text,
   },
   allCardsIconWrap: {
     width: 44,
@@ -924,7 +919,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.textMuted,
   },
   allCardsTextActive: {
-    color: colors.background,
+    color: colors.text,
   },
   heroCard: {
     backgroundColor: colors.card,
@@ -1151,7 +1146,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     marginTop: 3,
   },
   payInvoiceBtn: {
-    minHeight: 54,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -1307,12 +1302,14 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.danger,
   },
   primaryBtn: {
-    minHeight: 52,
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.cardAlt,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     borderRadius: radii.md,
   },
   primaryBtnDisabled: {
@@ -1321,6 +1318,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   primaryBtnText: {
     fontFamily: fonts.bold,
     fontSize: 15,
-    color: colors.text, // Text is now white/standard
+    color: colors.text,
   },
 });

@@ -251,9 +251,9 @@ export function EditDividaModal({
               disabled={isSaving}
             >
               {isSaving ? (
-                <ActivityIndicator size="small" color={colors.white} />
+                <ActivityIndicator size="small" color={colors.text} />
               ) : (
-                <Ionicons name="checkmark-circle" size={19} color={colors.white} />
+                <Ionicons name="checkmark-circle" size={19} color={colors.text} />
               )}
               <Text style={styles.primaryBtnText}>Salvar alteracoes</Text>
             </TouchableOpacity>
@@ -304,7 +304,17 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   categoryChipTextSelected: { color: colors.primary },
   footer: { padding: spacing.xl, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.surface },
-  primaryBtn: { minHeight: 52, backgroundColor: colors.primary, borderRadius: radii.md, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: spacing.sm },
+  primaryBtn: {
+    minHeight: 48,
+    backgroundColor: colors.cardAlt,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.md,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+  },
   primaryBtnDisabled: { opacity: 0.6 },
-  primaryBtnText: { fontFamily: fonts.bold, fontSize: 15, color: colors.white },
+  primaryBtnText: { fontFamily: fonts.bold, fontSize: 15, color: colors.text },
 });

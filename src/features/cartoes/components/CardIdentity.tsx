@@ -100,7 +100,7 @@ export function PremiumCreditCard({
 }) {
   const { colors } = useAppTheme();
   const styles = useAppStyles(createStyles);
-  const cardColor = instituicao?.cor_hex ?? "#272727";
+  const cardColor = instituicao?.cor_hex ?? colors.cardAlt;
 
   return (
     <View
@@ -108,11 +108,17 @@ export function PremiumCreditCard({
         styles.premiumCard,
         { backgroundColor: cardColor },
         selected && styles.premiumCardSelected,
+        !selected && styles.premiumCardInactive,
       ]}
     >
       <View style={styles.cardHeader}>
         <InstitutionLogo instituicao={instituicao} size="sm" style={styles.cardLogo} />
-        <Ionicons name="wifi-outline" size={20} color="rgba(255,255,255,0.6)" style={styles.contactless} />
+        <Ionicons
+          name="wifi-outline"
+          size={20}
+          color={colors.white}
+          style={styles.contactless}
+        />
       </View>
 
       <View style={styles.cardBody}>
@@ -129,8 +135,6 @@ export function PremiumCreditCard({
           <Text style={styles.cardDigits}>{ultimos_digitos ?? "0000"}</Text>
         </View>
       </View>
-
-      {!selected && <View style={styles.cardOverlay} />}
     </View>
   );
 }
@@ -198,31 +202,25 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.white,
   },
   premiumCard: {
-    width: "100%", // Take full width of container
-    height: 170,
-    borderRadius: 20,
+    width: "100%",
+    height: 176,
+    borderRadius: radii.xl,
+    padding: spacing.lg,
     justifyContent: "space-between",
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
     ...shadows.primary,
     overflow: "hidden",
   },
-  cardContent: {
-    flex: 1,
-    padding: spacing.lg,
-    justifyContent: "space-between",
-    zIndex: 1, // Keep content above the overlay
-  },
   premiumCardCarouselItem: {
-    width: 280, // Fixed width only for the carousel items
+    width: 280,
     marginRight: spacing.md,
   },
   premiumCardSelected: {
-    borderWidth: 2,
-    borderColor: colors.white,
+    borderColor: colors.text,
   },
-  cardOverlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(0,0,0,0.5)", // Darken the card when not selected
-    zIndex: 2, // This was the bug! I will move it to the back or use opacity on content
+  premiumCardInactive: {
+    opacity: 0.92,
   },
   cardHeader: {
     flexDirection: "row",
@@ -230,19 +228,19 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     alignItems: "center",
   },
   cardLogo: {
-    backgroundColor: "rgba(255,255,255,0.2)",
+    backgroundColor: "rgba(255,255,255,0.14)",
     borderColor: "rgba(255,255,255,0.3)",
   },
   contactless: {
     transform: [{ rotate: "90deg" }],
   },
   cardBody: {
-    marginTop: spacing.sm,
+    gap: spacing.xs,
   },
   cardBalanceLabel: {
     fontFamily: fonts.medium,
-    fontSize: 10,
-    color: "rgba(255,255,255,0.7)",
+    fontSize: 11,
+    color: colors.white,
     letterSpacing: 1,
     textTransform: "uppercase",
   },
@@ -250,7 +248,6 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontFamily: fonts.bold,
     fontSize: 22,
     color: colors.white,
-    marginTop: 4,
   },
   cardFooter: {
     flexDirection: "row",
@@ -260,8 +257,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   cardHolderName: {
     fontFamily: fonts.semiBold,
     fontSize: 11,
-    color: "rgba(255,255,255,0.8)",
+    color: colors.white,
     letterSpacing: 0.5,
+    maxWidth: "62%",
   },
   cardDigitsRow: {
     flexDirection: "row",
@@ -271,7 +269,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   cardDigitsPrefix: {
     fontFamily: fonts.regular,
     fontSize: 14,
-    color: "rgba(255,255,255,0.5)",
+    color: colors.white,
     marginTop: 4,
   },
   cardDigits: {

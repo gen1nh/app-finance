@@ -418,7 +418,7 @@ export default function ImportarFaturaScreen() {
                       <Ionicons
                         name="checkmark-circle"
                         size={21}
-                        color={colors.white}
+                        color={colors.text}
                       />
                     )}
                   </TouchableOpacity>
@@ -541,9 +541,9 @@ export default function ImportarFaturaScreen() {
             disabled={!selectedCartao || selectedItems.length === 0 || isSaving}
           >
             {isSaving ? (
-              <ActivityIndicator size="small" color={colors.white} />
+              <ActivityIndicator size="small" color={colors.text} />
             ) : (
-              <Ionicons name="checkmark-circle" size={18} color={colors.white} />
+              <Ionicons name="checkmark-circle" size={18} color={colors.text} />
             )}
             <Text style={styles.confirmButtonText}>
               {isSaving ? "Salvando..." : "Adicionar"}
@@ -772,9 +772,8 @@ const createStyles = (colors: ThemeColors) =>
       padding: spacing.lg,
     },
     cartaoCardActive: {
-      backgroundColor: colors.primary,
-      borderColor: colors.primary,
-      ...shadows.button,
+      backgroundColor: colors.cardAlt,
+      borderColor: colors.borderStrong,
     },
     cartaoInfo: {
       flex: 1,
@@ -786,7 +785,7 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.text,
     },
     cartaoNameActive: {
-      color: colors.white,
+      color: colors.text,
     },
     cartaoBank: {
       fontFamily: fonts.medium,
@@ -794,7 +793,7 @@ const createStyles = (colors: ThemeColors) =>
       color: colors.textMuted,
     },
     cartaoBankActive: {
-      color: colors.primarySoft,
+      color: colors.textMuted,
     },
     sourceGrid: {
       flexDirection: "row",
@@ -1027,15 +1026,16 @@ const createStyles = (colors: ThemeColors) =>
     },
     confirmButton: {
       minWidth: 132,
-      minHeight: 50,
+      minHeight: 48,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: spacing.sm,
-      backgroundColor: colors.primary,
+      backgroundColor: colors.cardAlt,
+      borderWidth: 1,
+      borderColor: colors.borderStrong,
       borderRadius: radii.md,
       paddingHorizontal: spacing.lg,
-      ...shadows.button,
     },
     confirmButtonDisabled: {
       opacity: 0.55,
@@ -1043,7 +1043,7 @@ const createStyles = (colors: ThemeColors) =>
     confirmButtonText: {
       fontFamily: fonts.bold,
       fontSize: 14,
-      color: colors.white,
+      color: colors.text,
     },
     iconColor: {
       color: colors.primary,

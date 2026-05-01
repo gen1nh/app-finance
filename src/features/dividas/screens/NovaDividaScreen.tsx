@@ -22,7 +22,6 @@ import * as Haptics from "expo-haptics";
 import {
   fonts,
   radii,
-  shadows,
   spacing,
   useAppStyles,
   useAppTheme,
@@ -807,9 +806,9 @@ export default function NovaDividaScreen() {
             disabled={saving}
           >
             {saving ? (
-              <ActivityIndicator size="small" color={colors.white} />
+              <ActivityIndicator size="small" color={colors.text} />
             ) : (
-              <Ionicons name="checkmark-circle" size={20} color={colors.white} />
+              <Ionicons name="checkmark-circle" size={20} color={colors.text} />
             )}
             <Text style={styles.saveBtnText}>
               {saving ? "Salvando..." : "Salvar compra"}
@@ -924,7 +923,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.card,
   },
   inputRowFocused: {
-    borderColor: colors.white,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.card,
   },
   inputRowError: {
@@ -1161,11 +1160,11 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   todayBtn: {
     flex: 1,
-    height: 40,
+    minHeight: 48,
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.cardAlt,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1198,7 +1197,9 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     borderRadius: radii.full,
   },
   dayBtnSelected: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.cardAlt,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
   },
   dayBtnToday: {
     backgroundColor: colors.primarySoft,
@@ -1215,7 +1216,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     color: colors.primary,
   },
   dayTextSelected: {
-    color: colors.white,
+    color: colors.text,
   },
   calendarHint: {
     fontFamily: fonts.medium,
@@ -1240,8 +1241,8 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   cartaoOptionSelected: {
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.cardAlt,
   },
   cartaoOptionTextWrap: {
     flex: 1,
@@ -1299,13 +1300,13 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     lineHeight: 18,
   },
   secondaryBtn: {
-    minHeight: 42,
+    minHeight: 48,
     alignItems: "center",
     justifyContent: "center",
     borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.primary,
-    backgroundColor: colors.primarySoft,
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.cardAlt,
     paddingHorizontal: spacing.md,
   },
   secondaryBtnText: {
@@ -1331,6 +1332,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     lineHeight: 18,
   },
   saveBtn: {
+    minHeight: 48,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -1338,7 +1340,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     backgroundColor: colors.card,
     borderWidth: 1,
     borderColor: colors.borderStrong,
-    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.lg,
     borderRadius: radii.lg,
     marginTop: spacing.xs,
   },
